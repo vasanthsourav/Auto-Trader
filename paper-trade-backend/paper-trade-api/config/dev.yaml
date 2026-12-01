@@ -1,0 +1,134 @@
+app_profile: dev
+
+server:
+  host: "127.0.0.1"
+  # 3032 since 2026-07-02 — 3031 is taken by another local project.
+  port: 3032
+  debug: true
+  log_level: info
+
+database:
+  host: "127.0.0.1"
+  port: 3306
+  database: india_trade_brain
+  user: root
+  password: "" # set DB_PASSWORD
+
+cors:
+  enabled: true
+  origins:
+    - "http://127.0.0.1:8080"
+    - "http://localhost:8080"
+  allow_credentials: true
+  allow_methods: ["*"]
+  allow_headers: ["*"]
+
+llm:
+  # All three envs (dev/beta/prod) route through the Samco LLM gateway so
+  # the funded model can be swapped centrally (litellm proxy). Dev used to
+  # hit Anthropic direct; flipped 2026-06-01 to align with the synthesizer
+  # path and pick up the xAI Grok provider that's actually funded today.
+  # If you want to use Anthropic from dev, point gateway_url at
+  # https://api.anthropic.com/v1 and set default_model back to an
+  # anthropic/* id — llm.py auto-detects the host and switches shape.
+  # 2026-06-29: LLM_GATEWAY_KEY in .env.dev is an sk-proj OpenAI key (funded),
+  # so route straight to OpenAI (OpenAI-compat /chat/completions shape).
+  # gpt-4o-mini = cheap/fast (good for the daily analyst + high-freq judge);
+  # swap to gpt-4o for deeper reasoning.
+  #
+  # 2026-08-04: flipped to Anthropic direct. The key in .env.dev had become a
+  # `gw-` litellm-gateway key while this still pointed at api.openai.com, so
+  # every call was posting a gateway key to OpenAI and getting a 401. Nothing
+  # surfaced it: judge.py falls back to a verdict rather than raising, so the
+  # LLM was dead for a full trading session with zero successful calls while
+  # gate 18 silently passed everything. llm.py auto-detects the anthropic host
+  # and switches to the /messages request shape + x-api-key header.
+  # Haiku is the right tier here — the workload is short structured JSON
+  # (pre-trade judge, news scoring, position narratives), high frequency, and
+  # sits under a Rs 20/day budget.
+  # 2026-08-04 (later): back to OpenAI. The Anthropic console key authenticated
+  # fine but the account has no credit, and the Samco gateway key (sgw-…) is
+  # rejected with 401 despite the endpoint and auth header both being verified
+  # correct. The sk-proj OpenAI key in the login Keychain was tested end to end
+  # and works, so use it rather than leave the AI layer dead for a third day.
+  #
+  # To move to the Samco gateway once its key is activated, set:
+  #   gateway_url:   "https://your-llm-gateway.example.com/v1"   (note: the API is
+  #     a SEPARATE subdomain from the llm-gateway.example.invalid dashboard; the
+  #     dashboard host serves an SPA and returns 405 on POST)
+  #   default_model: "openai/gpt-4o-mini"  # verified working via the Samco gateway
+  #     in that gateway's /v1/models, at $1.00/$5.00 per million in/out)
+  # …and put the sgw- key back in LLM_GATEWAY_KEY in .env.dev.
+  gateway_url: "https://your-llm-gateway.example.com/v1"  # Samco LLM Gateway (OpenAI-compat)
+  default_model: "openai/gpt-4o-mini"  # verified working via the Samco gateway
+  # Raised 20 -> 100 (2026-08-06). At 20 the cap was hit at 17:00 with 1,142
+  # calls, which stops the NEWS ANALYST (an input to index signals) and the
+  # LEARNER (which diagnoses every closed trade) for the rest of the session —
+  # so the day's losses go un-learned exactly when there are most of them.
+  # 100 is the code's own default. NOTE: 1,142 calls/day suggests the per-item
+  # news cache is missing more than it should; raising the cap buys working
+  # days but the call VOLUME still needs looking at.
+  daily_budget_inr: 100
+  daily_summary: false
+
+trading:
+  dry_run: true
+  starting_corpus: 100000
+  max_trades_per_day: 20
+  # 0 = unlimited (per entry.py convention) — the buying-power gate
+  # below is the natural ceiling. Set a positive value to re-enable a
+  # hard headcount limit.
+  max_concurrent_positions: 0
+  risk_per_trade_pct: 35
+  sl_pct: 30
+  target_pct: 50
+  max_vix: 22
+  min_dte: 0
+  bounce_drop_pct: 1.5
+  bounce_rally_pct: 1.5
+  paper_slippage_pct: 0.5
+  # Bumped 2026-05-11 from default 2 — relaxed for today so the auto-trader
+  # can keep firing on the new reversal patterns after 4 losses already
+  # booked. Reset to 2 tomorrow.
+  max_consec_losses: 6
+  # Day-peak P&L lock (added 2026-05-25). Caps intraday give-back of an
+  # unrealised-profit peak; details in app/services/day_peak_lock.py.
+  day_peak_arm_inr: 10000
+  day_peak_drop_pct: 40
+  day_peak_drop_abs_inr: 15000
+
+
+# arya — our in-memory market-data replica (gRPC). When enabled, live quotes /
+# multi-quote / market-data route to arya instead of the broker API.
+# Search / expiry / historical candles are NOT served by arya and keep using
+# the samco3 GraphQL path above (which must stay enabled for token resolution).
+arya:
+  # Default OFF (2026-12-01): quotes come from the Samco API alone. A machine
+  # running aryad sets ARYA_ENABLED=1 (ops/local.env) to route quotes through it.
+  enabled: false
+  # Beta deployment (2026-07-30). Was 127.0.0.1:50051 plaintext — the local
+  # aryad. That instance had gone STALE: for both indices its `last` equalled
+  # its `close` (i.e. not ticking), and 59078_NFO priced at 654.0 while the
+  # contract actually traded at ~755 — a 15% error on a contract held with real
+  # money, which the monitor was using to evaluate stops.
+  # gRPC needs HTTP/2; the domain terminates TLS on 443 and negotiates h2, so
+  # tls MUST be true here. Port 50051 is not open on the beta host.
+  # 2026-07-31: back to the LOCAL aryad. beta-arya.example.invalid stopped resolving
+  # mid-session (gRPC UNAVAILABLE, "DNS resolution failed") — it points at a
+  # private 127.0.0.1, so it only works on that network. Quotes fell back to
+  # Samco GraphQL and kept trading alive, but the 1s exit loop lost its batched
+  # feed. The local instance is verified ticking today (last != close on NIFTY
+  # and on the held contract), unlike the frozen state on 2026-07-30 that
+  # mispriced a live position by 13%. /api/live-sleeve/feed-integrity now
+  # cross-checks it against the broker per open position, so a freeze surfaces
+  # instead of silently feeding the stop logic.
+  grpc_host: "127.0.0.1"
+  grpc_port: 50051
+  tls: false                          # local aryad is plaintext h2c
+  deadline_s: 5.0
+  fallback_graphql: true              # arya where capable (quotes, index chains); fall back to
+                                      # samco3 GraphQL where it isn't (stock option chains) so the
+                                      # auto-trader's strike-verification can still resolve listed strikes.
+
+log:
+  dir: "./logs"

@@ -1,0 +1,122 @@
+{
+ "fast_stop/bounce-news": {
+  "minute": 3,
+  "peak": 100.12,
+  "pnlPct": -6.27,
+  "price": 93.73,
+  "reason": "SL_HIT",
+  "stop": 95.0
+ },
+ "fast_stop/index-intel": {
+  "minute": 4,
+  "peak": 100.12,
+  "pnlPct": -8.88,
+  "price": 91.12,
+  "reason": "SL_HIT",
+  "stop": 92.0
+ },
+ "fast_stop/mcx-momentum": {
+  "minute": 4,
+  "peak": 100.12,
+  "pnlPct": -8.88,
+  "price": 91.12,
+  "reason": "SL_HIT",
+  "stop": 92.0
+ },
+ "grind_up/bounce-news": {
+  "minute": 7,
+  "peak": 103.62,
+  "pnlPct": -0.38,
+  "price": 99.62,
+  "reason": "PROP_LOCK",
+  "stop": 101.81
+ },
+ "grind_up/index-intel": {
+  "minute": 24,
+  "peak": 119.87,
+  "pnlPct": 12.23,
+  "price": 112.23,
+  "reason": "LADDER_LOCK",
+  "stop": 115.0
+ },
+ "grind_up/mcx-momentum": {
+  "minute": 7,
+  "peak": 103.62,
+  "pnlPct": -0.38,
+  "price": 99.62,
+  "reason": "PROP_LOCK",
+  "stop": 101.81
+ },
+ "slow_bleed/bounce-news": {
+  "minute": 30,
+  "peak": 102.33,
+  "pnlPct": -3.95,
+  "price": 96.05,
+  "reason": "PROVE_IT_EXIT",
+  "stop": 95.0
+ },
+ "slow_bleed/index-intel": {
+  "minute": 30,
+  "peak": 102.33,
+  "pnlPct": -3.95,
+  "price": 96.05,
+  "reason": "PROVE_IT_EXIT",
+  "stop": 92.0
+ },
+ "slow_bleed/mcx-momentum": {
+  "minute": 30,
+  "peak": 102.33,
+  "pnlPct": -3.95,
+  "price": 96.05,
+  "reason": "PROVE_IT_EXIT",
+  "stop": 92.0
+ },
+ "small_swing/bounce-news": {
+  "minute": 17,
+  "peak": 103.02,
+  "pnlPct": 1.27,
+  "price": 101.27,
+  "reason": "PROP_LOCK",
+  "stop": 101.51
+ },
+ "small_swing/index-intel": {
+  "minute": 150,
+  "peak": 106.0,
+  "pnlPct": 4.48,
+  "price": 104.48,
+  "reason": "HELD",
+  "stop": 92.0
+ },
+ "small_swing/mcx-momentum": {
+  "minute": 17,
+  "peak": 103.02,
+  "pnlPct": 1.27,
+  "price": 101.27,
+  "reason": "PROP_LOCK",
+  "stop": 101.51
+ },
+ "spike_and_fade/bounce-news": {
+  "minute": 1,
+  "peak": 114.5,
+  "pnlPct": -0.5,
+  "price": 99.5,
+  "reason": "LADDER_LOCK",
+  "stop": 110.0
+ },
+ "spike_and_fade/index-intel": {
+  "minute": 1,
+  "peak": 114.5,
+  "pnlPct": -0.5,
+  "price": 99.5,
+  "reason": "LADDER_LOCK",
+  "stop": 110.0
+ },
+ "spike_and_fade/mcx-momentum": {
+  "minute": 1,
+  "peak": 114.5,
+  "pnlPct": -0.5,
+  "price": 99.5,
+  "reason": "LADDER_LOCK",
+  "stop": 110.0
+ }
+}

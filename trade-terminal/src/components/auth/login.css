@@ -1,0 +1,455 @@
+/* Login page — 3D premium redesign (2026-07-03).
+   Left: deep-space hero with drifting gradient mesh, a floating
+   3D-tilted glass panel per feature, and the broker-API glass card.
+   Right: light panel with an elevated glass auth card.
+   Markup unchanged — this is a pure re-skin of the same selectors. */
+
+.login-stage {
+  position: fixed; inset: 0;
+  display: grid; place-items: stretch;
+  background: var(--paper);
+  overflow: auto;
+}
+.login-page {
+  width: 100%; min-height: 100%;
+  display: grid; grid-template-columns: 58fr 42fr;
+  min-height: 720px;
+}
+
+/* ===== LEFT hero — deep space + drifting mesh ===== */
+.login-page .hero {
+  --paper: #F6F8FC;
+  --ink: #0F172A;
+  --accent: #10B981;
+  --accent-ink: #FFFFFF;
+  position: relative;
+  background:
+    radial-gradient(1200px 800px at 85% -10%, #12234d 0%, transparent 55%),
+    radial-gradient(900px 700px at -10% 110%, #101b38 0%, transparent 55%),
+    linear-gradient(165deg, #070b14 0%, #0a1020 55%, #070b14 100%);
+  color: #F6F8FC;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 52px 52px 36px;
+}
+.login-page .hero, .login-page .hero * { color: inherit; }
+.login-page .hero .headline, .login-page .hero .feature .title, .login-page .hero .brand .name, .login-page .hero .pill b, .login-page .hero .tk .sym, .login-page .hero .viz-chain .c.strike, .login-page .hero .viz-curve .stat b, .login-page .hero .viz-screen .row .sym { color: #F6F8FC; }
+.login-page .hero .headline em, .login-page .hero .feature .eyebrow, .login-page .hero .viz-chain .c.atm { color: #34D399; }
+.login-page .hero .dek, .login-page .hero .feature .body { color: #ffffffa0; }
+.login-page .hero .viz-chat .msg-a { color: #F6F8FC; }
+.login-page .hero .viz-chat .msg-u { color: #FFFFFF; }
+
+/* Drifting aurora blobs — the "alive" backdrop. GPU-cheap: two blurred
+   radials on transforms only. */
+.login-page .hero::before {
+  content: ""; position: absolute; inset: -20%;
+  background:
+    radial-gradient(420px 320px at 70% 25%, rgba(16,185,129,0.16), transparent 65%),
+    radial-gradient(380px 300px at 25% 75%, rgba(20,184,166,0.12), transparent 65%),
+    radial-gradient(300px 260px at 90% 85%, rgba(34,211,238,0.08), transparent 65%);
+  filter: blur(10px);
+  animation: aurora 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes aurora {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1.02); }
+}
+/* Faint perspective grid floor — sells the depth. */
+.login-page .hero::after {
+  content: ""; position: absolute; left: -10%; right: -10%; bottom: -2%; height: 42%;
+  background:
+    linear-gradient(transparent 0%, rgba(16,185,129,0.05) 100%),
+    repeating-linear-gradient(90deg, rgba(148,163,184,0.07) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(148,163,184,0.05) 0 1px, transparent 1px 34px);
+  transform: perspective(600px) rotateX(58deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(transparent, #000 40%);
+  pointer-events: none;
+}
+.login-page .hero > * { position: relative; z-index: 1; }
+
+.login-page .top-strip {
+  margin: 0 -48px;
+  background: rgba(4, 8, 16, 0.35);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #ffffff10;
+  padding: 9px 48px;
+  display: flex; align-items: center; gap: 24px;
+}
+.login-page .status-pills { display: inline-flex; gap: 6px; flex: 0 0 auto; }
+.login-page .pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  background: #ffffff08;
+  border: 1px solid #ffffff14;
+  color: #ffffffb0;
+  white-space: nowrap;
+}
+.login-page .pill .d { width: 5px; height: 5px; border-radius: 50%; background: #34D399; }
+.login-page .pill.on .d { box-shadow: 0 0 8px 2px rgba(52,211,153,0.45); }
+.login-page .pill.off .d { background: #ffffff40; box-shadow: none; }
+.login-page .pill b { color: var(--paper); font-weight: 500; }
+.login-page .pill .clock { color: #ffffff70; font-family: var(--font-mono); font-size: 10.5px; }
+
+.login-page .ticker-wrap {
+  flex: 1; min-width: 0; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.login-page .ticker-track { display: flex; gap: 22px; animation: tape 6s linear infinite; white-space: nowrap; }
+@keyframes tape { to { transform: translateX(-50%); } }
+.login-page .tk { display: inline-flex; gap: 6px; align-items: baseline; font-size: 11.5px; }
+.login-page .tk .sym { font-weight: 600; color: var(--paper); }
+.login-page .tk .val { color: #ffffffb0; font-family: var(--font-mono); }
+.login-page .tk .pc { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 3px; }
+.login-page .tk .pc.up { color: #8ff3b8; background: rgba(16,185,129,0.16); }
+.login-page .tk .pc.down { color: #ffb5a7; background: rgba(239,68,68,0.16); }
+
+.login-page .hero-head { display: flex; align-items: center; justify-content: space-between; padding-top: 28px; }
+.login-page .brand { display: flex; align-items: center; gap: 10px; }
+/* 3D gem brand mark — gradient + inner bevel + glow. */
+.login-page .brand .mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(145deg, #10B981 0%, #059669 55%, #0D9488 130%) !important;
+  color: #fff;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 19px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    inset 0 -6px 12px rgba(0,0,0,0.35),
+    0 8px 24px -6px rgba(16,185,129,0.55);
+  overflow: hidden;
+}
+.login-page .brand .mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.login-page .brand .name { font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.login-page .brand .sub { font-size: 10px; color: #ffffff70; text-transform: uppercase; letter-spacing: 0.18em; margin-top: 2px; }
+
+.login-page .headline {
+  font-family: var(--font-display); font-weight: 500;
+  font-size: 52px; line-height: 1.06; letter-spacing: -0.025em;
+  margin: 18px 0 14px; max-width: 560px;
+  background: linear-gradient(100deg, #F6F8FC 30%, #6EE7B7 70%, #5EEAD4 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-page .headline em {
+  font-style: italic; font-weight: 500;
+  background: linear-gradient(100deg, #34D399, #5EEAD4);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-page .dek { font-size: 14.5px; color: #ffffff90; max-width: 500px; line-height: 1.6; }
+
+/* Feature stage — each viz is a floating 3D glass slab. */
+.login-page .feature-stage { position: relative; flex: 1; margin-top: 26px; display: flex; min-height: 320px; perspective: 1400px; }
+.login-page .feature {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+  display: flex; flex-direction: column; gap: 12px;
+  pointer-events: none;
+}
+.login-page .feature.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.5s ease; }
+.login-page .feature .eyebrow { font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: #34D399; font-weight: 700; }
+.login-page .feature .title { font-family: var(--font-display); font-size: 27px; line-height: 1.15; font-weight: 500; max-width: 520px; }
+.login-page .feature .body { color: #ffffffa0; font-size: 13.5px; line-height: 1.55; max-width: 500px; }
+.login-page .feature .viz {
+  flex: 1; min-height: 210px; margin-top: 12px;
+  border: 1px solid rgba(148,163,184,0.22); border-radius: 18px; padding: 18px;
+  background: linear-gradient(160deg, rgba(30,41,59,0.55), rgba(15,23,42,0.35));
+  backdrop-filter: blur(14px);
+  position: relative; overflow: hidden;
+  transform: perspective(1400px) rotateX(5deg) rotateY(-5deg) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    0 30px 60px -24px rgba(0,0,0,0.75),
+    0 12px 32px -16px rgba(16,185,129,0.30);
+  animation: viz-float 7s ease-in-out infinite;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.login-page .feature .viz:hover { transform: perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1.01); animation-play-state: paused; }
+@keyframes viz-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -7px; }
+}
+/* Glossy sweep across the glass. */
+.login-page .feature .viz::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.06) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: sheen 9s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen { 0%, 60% { background-position: 120% 0; } 100% { background-position: -60% 0; } }
+
+.login-page .viz-chat { display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+.login-page .viz-chat .msg-u { align-self: flex-end; background: linear-gradient(135deg, #10B981, #059669); color: #fff; padding: 8px 12px; border-radius: 12px 12px 2px 12px; max-width: 70%; font-weight: 500; box-shadow: 0 6px 16px -6px rgba(16,185,129,0.5); }
+.login-page .viz-chat .msg-a { align-self: flex-start; background: #ffffff0a; border: 1px solid #ffffff14; padding: 8px 12px; border-radius: 12px 12px 12px 2px; max-width: 80%; }
+.login-page .viz-chat .trace { font-size: 10px; color: #ffffff60; font-family: var(--font-mono); margin-left: 4px; }
+.login-page .viz-chat .msg-a .artifact { margin-top: 8px; background: #00000040; border-radius: 8px; padding: 8px 10px; font-family: var(--font-mono); font-size: 10.5px; color: #ffffffa0; }
+
+.login-page .viz-chain { display: grid; grid-template-columns: repeat(7, 1fr); font-family: var(--font-mono); }
+.login-page .viz-chain .hc { color: #ffffff60; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px; border-bottom: 1px solid #ffffff14; text-align: right; }
+.login-page .viz-chain .hc:first-child, .login-page .viz-chain .hc:nth-child(4) { text-align: left; }
+.login-page .viz-chain .c { padding: 5px 6px; border-bottom: 1px solid #ffffff0a; text-align: right; color: #ffffff90; font-size: 10.5px; }
+.login-page .viz-chain .c.strike { text-align: center; color: var(--paper); font-weight: 600; }
+.login-page .viz-chain .c.atm { color: #34D399; text-decoration: underline; }
+.login-page .viz-chain .c.call { color: #8ff3b8; }
+.login-page .viz-chain .c.put { color: #ffb5a7; }
+
+.login-page .viz-curve { position: relative; height: 100%; }
+.login-page .viz-curve .stats { display: flex; gap: 28px; margin-bottom: 10px; }
+.login-page .viz-curve .stat { font-size: 11px; color: #ffffff70; }
+.login-page .viz-curve .stat b { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 500; color: var(--paper); margin-top: 2px; }
+.login-page .viz-curve .stat b.up { color: #8ff3b8; }
+.login-page .viz-curve svg { width: 100%; height: 140px; }
+
+.login-page .viz-screen { font-size: 11px; }
+.login-page .viz-screen .row { display: grid; grid-template-columns: 90px 1fr 80px 80px; padding: 7px 0; border-bottom: 1px solid #ffffff0a; align-items: center; }
+.login-page .viz-screen .row.h { color: #ffffff60; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid #ffffff14; }
+.login-page .viz-screen .row .sym { font-weight: 600; color: var(--paper); font-family: var(--font-mono); }
+.login-page .viz-screen .row .nm { color: #ffffff80; }
+.login-page .viz-screen .row .pc { text-align: right; font-family: var(--font-mono); }
+.login-page .viz-screen .row .pc.up { color: #8ff3b8; }
+.login-page .viz-screen .row .pc.down { color: #ffb5a7; }
+
+.login-page .dots { display: flex; gap: 8px; margin-top: 18px; align-items: center; }
+.login-page .dots .dot-btn { width: 26px; height: 3px; background: #ffffff20; border-radius: 2px; transition: 0.3s; cursor: pointer; }
+.login-page .dots .dot-btn.active { background: linear-gradient(90deg, #10B981, #8B5CF6); width: 36px; box-shadow: 0 0 10px rgba(16,185,129,0.6); }
+.login-page .dots .label { margin-left: 12px; font-size: 10.5px; color: #ffffff50; letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--font-mono); }
+
+.login-page .hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-top: 16px; }
+.login-page .hero-foot .pull { font-family: var(--font-display); font-size: 12.5px; color: #ffffff80; font-style: italic; max-width: 340px; line-height: 1.5; }
+.login-page .hero-foot .pull b { color: var(--paper); font-style: normal; font-weight: 500; }
+
+/* ===== RIGHT auth — soft light stage + floating glass card ===== */
+.login-page .auth {
+  --paper: #F6F7F9;
+  --paper-2: #EEF0F3;
+  --paper-3: #D8DCE2;
+  --ink: #0F172A;
+  --ink-2: #475569;
+  --ink-3: #7C8AA0;
+  --mute: #94A3B8;
+  --line: #E2E8F0;
+  --line-2: #CBD5E1;
+  --card: #FFFFFF;
+  --accent: #059669;
+  --accent-ink: #FFFFFF;
+  color: #F6F8FC;
+  padding: 48px 52px 28px;
+  display: flex; flex-direction: column; justify-content: center;
+  /* One continuous deep-space stage — no broker-style dark/light split.
+     The auth card floats on the same aurora as the hero. */
+  background:
+    radial-gradient(680px 520px at 120% -10%, #14264f 0%, transparent 55%),
+    radial-gradient(520px 460px at -25% 115%, #101b38 0%, transparent 55%),
+    linear-gradient(200deg, #080d18 0%, #0a1122 55%, #070b14 100%);
+  position: relative;
+}
+/* faint drifting aurora on the auth side too, so the seam disappears */
+.login-page .auth::before {
+  content: ""; position: absolute; inset: -20%;
+  background:
+    radial-gradient(360px 300px at 80% 20%, rgba(16,185,129,0.14), transparent 65%),
+    radial-gradient(320px 280px at 15% 85%, rgba(20,184,166,0.10), transparent 65%);
+  filter: blur(12px); animation: aurora 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.login-page .auth > * { position: relative; z-index: 1; }
+.login-page .auth-top { display: flex; justify-content: space-between; align-items: center; }
+.login-page .auth-top .help { font-size: 12px; color: rgba(255,255,255,0.62); display: flex; align-items: center; gap: 6px; text-decoration: none; }
+.login-page .auth-top .help:hover { color: #fff; }
+
+/* The floating card — a bright frosted glass slab lifted off the deep space.
+   Inputs stay on light glass (readable); the card itself casts real depth. */
+.login-page .auth-card {
+  margin-top: 18px; align-self: center; width: 100%; max-width: 440px;
+  display: flex; flex-direction: column;
+  color: #0F172A;   /* card sits on light glass → dark text (fixes invisible heading) */
+  background: linear-gradient(165deg, rgba(255,255,255,0.97), rgba(244,247,252,0.94));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.55);
+  border-radius: 24px;
+  padding: 30px 30px 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.95),
+    0 2px 0 rgba(16,185,129,0.25),
+    0 40px 90px -30px rgba(0,0,0,0.75),
+    0 12px 40px -18px rgba(5,150,105,0.45);
+}
+.login-page .welcome-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #64748B; font-weight: 600; }
+.login-page .welcome { font-family: var(--font-display); font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 8px 0 4px; }
+.login-page .welcome em {
+  font-style: italic; font-weight: 500;
+  background: linear-gradient(100deg, #059669, #0D9488);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-page .welcome-sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 18px; line-height: 1.5; }
+
+.login-page .methods {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+  border: 1px solid var(--line); border-radius: 12px; padding: 3px;
+  background: var(--paper-2); margin-bottom: 6px;
+}
+.login-page .method-tab {
+  padding: 8px 6px; font-size: 11px; font-weight: 600; color: var(--ink-3);
+  border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: 0.15s;
+}
+.login-page .method-tab.active {
+  background: linear-gradient(135deg, #059669, #4F46E5);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(5,150,105,0.55);
+}
+.login-page .method-tab:not(.active):hover { color: var(--ink); }
+
+.login-page .pane { display: none; }
+.login-page .pane.active { display: flex; flex-direction: column; gap: 13px; margin-top: 12px; }
+
+.login-page .code-label { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; margin-bottom: 4px; }
+.login-page .code-label b { color: var(--ink); font-weight: 600; }
+.login-page .code-wrap {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--card);
+  border: 1px solid var(--line-2); border-radius: 10px;
+}
+.login-page .code-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+.login-page .code-wrap .paste {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: grid; place-items: center; color: var(--mute);
+  border: 1px solid var(--line-2); background: var(--paper); flex: 0 0 auto;
+}
+.login-page .code-wrap .paste:hover { color: var(--accent); border-color: var(--accent); }
+.login-page .code-boxes { display: flex; align-items: center; gap: 4px; flex: 1; justify-content: center; }
+.login-page .code-box {
+  width: 28px; height: 34px; text-align: center; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 7px;
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+  background: var(--paper); color: var(--ink);
+  outline: none; text-transform: uppercase;
+}
+.login-page .code-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+.login-page .code-dash { color: var(--mute); font-family: var(--font-mono); font-size: 13px; margin: 0 2px; }
+
+.login-page .field { display: flex; flex-direction: column; gap: 6px; }
+.login-page .field label { font-size: 11.5px; color: var(--ink-2); font-weight: 500; }
+.login-page .input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; background: var(--card);
+  border: 1px solid var(--line-2); border-radius: 12px; height: 46px;
+  transition: 0.15s;
+}
+.login-page .input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+.login-page .input-wrap svg { color: var(--mute); flex: 0 0 auto; }
+.login-page .input-wrap input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font-size: 14px; height: 100%;
+}
+.login-page .input-wrap input::placeholder { color: var(--mute); }
+
+.login-page .qr-wrap { display: flex; gap: 24px; align-items: center; }
+.login-page .qr-box { width: 170px; height: 170px; border-radius: 12px; background: var(--card); padding: 12px; border: 1px solid var(--line-2); flex: 0 0 auto; box-shadow: 0 12px 28px -14px rgba(15,23,42,0.25); }
+.login-page .qr-steps { flex: 1; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
+.login-page .qr-steps ol { padding-left: 18px; margin: 0; }
+.login-page .qr-steps ol li b { color: var(--ink); font-weight: 600; }
+
+.login-page .risk {
+  display: flex; align-items: flex-start; gap: 10px; margin-top: 14px;
+  font-size: 11.5px; color: var(--ink-3); line-height: 1.5;
+}
+.login-page .risk input[type="checkbox"] { appearance: none; width: 16px; height: 16px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); cursor: pointer; flex: 0 0 auto; margin-top: 1px; position: relative; }
+.login-page .risk input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.login-page .risk input[type="checkbox"]:checked::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.login-page .risk a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+.login-page .cta {
+  margin-top: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 48px;
+  background: linear-gradient(135deg, #059669 0%, #4F46E5 100%);
+  color: #fff;
+  border-radius: 13px; font-weight: 600; font-size: 14px;
+  box-shadow: 0 12px 28px -10px rgba(5,150,105,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.login-page .cta:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 36px -12px rgba(5,150,105,0.65), inset 0 1px 0 rgba(255,255,255,0.25); }
+.login-page .cta:active:not(:disabled) { transform: translateY(0); }
+.login-page .cta:disabled { background: var(--paper-3); color: var(--mute); cursor: not-allowed; box-shadow: none; }
+.login-page .cta .spinner { width: 14px; height: 14px; border: 2px solid #ffffff40; border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.login-page .login-error {
+  background: rgba(220,38,38,0.08);
+  border: 1px solid rgba(220,38,38,0.18);
+  color: #DC2626;
+  padding: 8px 12px; border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.login-page .or-row { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--mute); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.login-page .or-row::before, .login-page .or-row::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.login-page .signup-row { text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+.login-page .signup-row a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.login-page .foot {
+  margin-top: auto; padding-top: 16px;
+  font-size: 10.5px; color: var(--mute); line-height: 1.55;
+}
+.login-page .foot .links { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+.login-page .foot .links a { color: rgba(255,255,255,0.6); text-decoration: none; }
+.login-page .foot .links a:hover { color: #6ee7b7; }
+.login-page .foot .legal { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+/* Reduced motion — respect the OS setting; the design still reads 3D
+   from shadows/tilt without the animation. */
+@media (prefers-reduced-motion: reduce) {
+  .login-page .hero::before,
+  .login-page .feature .viz,
+  .login-page .feature .viz::before,
+  .login-page .ticker-track { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-page .hero { padding: 0 24px 24px; }
+  .top-strip { margin: 0 -24px; padding: 9px 24px; }
+  .headline { font-size: 40px; }
+  .login-page .auth { padding: 24px 20px; }
+  .login-page .auth-card { padding: 20px 16px 16px; }
+  .login-page .feature .viz { transform: none; animation: none; }
+}
+
+/* Hero USPs — crisp offer on the sign-in page (glass, 3D) */
+.login-page .hero .hero-usps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; max-width: 440px; }
+.login-page .hero .hero-usps li {
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px 15px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  color: #eef3fb;   /* higher specificity than `.hero *` inherit — keeps text bright */
+  background: linear-gradient(150deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 14px 30px -18px rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.hero-usps li:hover { transform: translateX(4px); border-color: rgba(16,185,129,0.4); }
+.hero-usps .u-ic {
+  display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-size: 15px;
+  border-radius: 9px; background: linear-gradient(150deg, rgba(16,185,129,0.30), rgba(20,184,166,0.22));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+}
+
+/* footer links rendered as buttons (so they can navigate in-app) */
+.login-page .foot .links .foot-link {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; color: rgba(255,255,255,0.6); text-decoration: none;
+}
+.login-page .foot .links .foot-link:hover { color: #6ee7b7; }

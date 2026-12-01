@@ -1,0 +1,61 @@
+# ============================================
+# India Trade Brain — backend (Python)
+# Python 3.11+ (verified on 3.13)
+# Install:  pip install -r requirements.txt
+# ============================================
+
+# --- Core web ---
+fastapi==0.115.6
+uvicorn[standard]==0.30.1
+python-multipart==0.0.9
+
+# --- Validation / config ---
+pydantic==2.10.4
+pydantic-settings==2.7.0
+pyyaml>=6.0
+python-dotenv==1.0.1
+
+# --- HTTP / WS ---
+httpx==0.27.0
+websockets>=13.0  # was ==12.0; yfinance 0.2.66 requires >=13.0 (unresolvable pin)
+
+# --- Data layer ---
+sqlalchemy[asyncio]==2.0.36
+aiomysql==0.2.0
+# Pin PyMySQL: 1.2.x ships ping(reconnect=False), which makes SQLAlchemy's
+# aiomysql dialect call ping() with no arg and crash pool_pre_ping with
+# "ping() missing 1 required positional argument: 'reconnect'". 1.1.x defaults
+# reconnect=True, so SQLAlchemy passes it explicitly and pre-ping works.
+PyMySQL==1.1.1
+cryptography==43.0.3       # AES-256-GCM for samco-session encryption
+
+# --- Scheduler ---
+apscheduler==3.10.4
+
+# --- LLM (Gemini via Samco gateway uses OpenAI-compatible API) ---
+openai==1.59.3
+
+# --- Logging / observability ---
+structlog==24.4.0
+asgi-correlation-id==4.3.4
+
+# --- gRPC (Samco market-data replica — Phase 0 onwards) ---
+# Pinned together: grpcio + grpcio-tools share the protoc plugin version.
+# protoc compiler itself comes from the OS package (apt install protobuf-compiler
+# / brew install protobuf) — only the Python plugin lives here.
+grpcio==1.68.1
+grpcio-tools==1.68.1       # provides python -m grpc_tools.protoc
+protobuf==5.29.2
+
+# --- Alpha Zoo factor engine (ported from HKUDS/Vibe-Trading, MIT) ---
+# Daily cross-sectional equity factors — pure pandas/numpy. yfinance supplies
+# the daily EOD bars the panel is built from (data_loader). bottleneck is an
+# optional C speed-up (pandas fallback if absent; ITB_ALPHA_DISABLE_BOTTLENECK).
+pandas==2.3.3
+numpy==2.5.1
+yfinance==0.2.66
+
+# --- Testing ---
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx[http2]==0.27.0       # already pinned above; explicit for test client

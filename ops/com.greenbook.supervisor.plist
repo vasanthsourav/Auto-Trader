@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Green Book supervisor as a launchd job (2026-07-13, fixed 2026-07-14).
+
+  launchd runs with a bare PATH (no Homebrew/node), so we set an explicit PATH
+  (EnvironmentVariables) that includes python3, homebrew, and node/npm, and call
+  python3 by ABSOLUTE path. We use `zsh -c` (NOT `-l`) to avoid sourcing the
+  user's ~/.zshrc — that login-shell source was what emitted the stray "Unable
+  to locate a Java Runtime" message and isn't needed here.
+
+  Install / reload (in YOUR terminal):
+    cp ops/com.greenbook.supervisor.plist ~/Library/LaunchAgents/
+    launchctl unload ~/Library/LaunchAgents/com.greenbook.supervisor.plist 2>/dev/null
+    launchctl load   ~/Library/LaunchAgents/com.greenbook.supervisor.plist
+  Verify it's RUNNING (a numeric PID, not "-  127"):
+    launchctl list | grep greenbook
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.greenbook.supervisor</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-c</string>
+    <string>cd /path/to/green-book &amp;&amp; source ops/load-secrets.sh &amp;&amp; set -a &amp;&amp; source ops/local.env &amp;&amp; set +a &amp;&amp; exec /opt/homebrew/opt/python@3.12/libexec/bin/python3 ops/supervisor.py</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>15</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/supervisor.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/supervisor.log</string>
+  <key>WorkingDirectory</key>
+  <string>/path/to/green-book</string>
+</dict>
+</plist>

@@ -1,0 +1,49 @@
+
+# ============================================================
+# 中文名称: Kakushadze Alpha #50
+# 简要说明: Kakushadze (2015) 101 Formulaic Alphas 中的第50号因子，详见公式定义。
+# 典型用途: 作为多因子模型中的alpha信号，经中性化处理后用于选股或股指期货交易。
+# ============================================================
+"""Kakushadze Alpha #50.
+
+Formula (paper appendix): -1 * ts_max(rank(correlation(rank(volume), rank(vwap), 5)), 5)
+Source: Kakushadze (2015), "101 Formulaic Alphas", arXiv:1601.00991, eq. 50.
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+
+from app.alpha_zoo.base import (
+    rank,
+    ts_corr,
+    ts_max,
+)
+
+ALPHA_ID = "alpha101_050"
+
+__alpha_meta__ = {
+    'id': 'alpha101_050',
+    'nickname': 'Kakushadze Alpha #50',
+    'theme': ['volume'],
+    'formula_latex': '-1 * ts_max(rank(correlation(rank(volume), rank(vwap), 5)), 5)',
+    'columns_required': ['volume', 'vwap', 'close'],
+    'extras_required': [],
+    'requires_sector': False,
+    'universe': ['equity_us', 'equity_in'],
+    'frequency': ['1D'],
+    'decay_horizon': 5,
+    'min_warmup_bars': 10,
+    'notes': '',
+}
+
+
+def compute(panel: dict) -> pd.DataFrame:
+    """Compute the alpha on the OHLCV+ panel and return a wide DataFrame."""
+    volume = panel["volume"]
+    vwap = panel["vwap"]
+
+
+    # Helper aliases (local closures keep the file standalone & purity-safe).
+    out = -1.0 * ts_max(rank(ts_corr(rank(volume), rank(vwap), 5)), 5)
+    return out

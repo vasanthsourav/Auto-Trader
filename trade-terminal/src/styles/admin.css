@@ -1,0 +1,245 @@
+/* Admin portal — operator console.
+ *
+ * Scoped under `.admin-root`; the rest of the app is untouched.
+ *
+ * COLOUR IS THE STRUCTURE HERE, not decoration. A dense console is hard to
+ * scan when every block looks alike, so each kind of information gets its own
+ * hue and keeps it everywhere it appears: a reader learns "violet = index,
+ * amber = conviction" once and then navigates by colour instead of re-reading
+ * labels. The six accent hues are the validated categorical slots — all pass
+ * the lightness band, chroma floor, adjacent CVD separation (worst ΔE 9.2) and
+ * the normal-vision floor (worst 19.6) on a light surface.
+ *
+ * Three of those hues sit below 3:1 against the surface, which is legal only
+ * with relief: they are used as PALE TINTS BEHIND DARK INK, never as text or
+ * as a lone mark, and every block carries a text label. Hue is therefore always
+ * the second channel, never the only one.
+ *
+ * Money keeps its own pair, deliberately outside the accent set so profit and
+ * loss can never be mistaken for a category.
+ */
+
+.admin-root {
+  color-scheme: light;
+
+  /* surfaces — a tinted ground so white cards lift off it */
+  --a-ground:   #f4f6fc;
+  --a-surface:  #ffffff;
+  --a-raised:   #fbfcff;
+  --a-well:     #f0f3fa;
+
+  /* ink */
+  --a-ink:      #16192b;
+  --a-ink-2:    #3b4260;
+  --a-mute:     #6b7392;
+  --a-faint:    #949bb5;
+
+  --a-line:     #e4e8f3;
+  --a-hair:     #eef1f8;
+
+  /* brand — the header band and primary actions */
+  --a-brand:    #4a3aa7;
+  --a-brand-2:  #7b5cd6;
+  --a-brand-ink:#ffffff;
+
+  /* money — its own pair, never reused for a category */
+  --a-up:       #0a8a4d;
+  --a-up-tint:  #e4f6ec;
+  --a-down:     #d8382b;
+  --a-down-tint:#fdeae8;
+
+  /* state */
+  --a-good:     #0ca30c;
+  --a-warn:     #b57d00;
+  --a-warn-tint:#fdf3dd;
+  --a-critical: #d03b3b;
+
+  /* the six validated accent hues + their tints */
+  --a-c1: #2a78d6;  --a-c1-tint: #e6f0fc;   /* blue    */
+  --a-c2: #eb6834;  --a-c2-tint: #fdece4;   /* orange  */
+  --a-c3: #1baf7a;  --a-c3-tint: #e2f7ef;   /* aqua    */
+  --a-c4: #4a3aa7;  --a-c4-tint: #ebe8f9;   /* violet  */
+  --a-c5: #e87ba4;  --a-c5-tint: #fdeaf1;   /* magenta */
+  --a-c6: #eda100;  --a-c6-tint: #fdf2d9;   /* amber   */
+
+  --a-radius:   14px;
+  --a-radius-s: 10px;
+  --a-elev:     0 1px 2px rgba(22, 25, 43, .05), 0 12px 28px -20px rgba(22, 25, 43, .3);
+
+  --a-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --a-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  min-height: 100%;
+  background:
+    radial-gradient(900px 340px at 8% -10%, rgba(123, 92, 214, .13), transparent 62%),
+    radial-gradient(760px 300px at 95% -12%, rgba(42, 120, 214, .10), transparent 60%),
+    var(--a-ground);
+  color: var(--a-ink);
+  font-family: var(--a-sans);
+}
+
+/* ── chrome ───────────────────────────────────────────────────────────── */
+
+.admin-root .a-topbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 13px 22px; margin: -20px -24px 20px;
+  background: linear-gradient(110deg, var(--a-brand) 0%, var(--a-brand-2) 55%, #9d6ce4 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 12px 30px -18px rgba(74, 58, 167, .75);
+  position: sticky; top: 0; z-index: 20;
+}
+.admin-root .a-title {
+  font-size: 15px; font-weight: 800; letter-spacing: -.01em; margin: 0;
+  color: var(--a-brand-ink);
+}
+.admin-root .a-tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+.admin-root .a-tab {
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 7px 13px; border-radius: var(--a-radius-s);
+  color: rgba(255, 255, 255, .78); background: transparent;
+  border: 1px solid transparent; transition: background .12s ease, color .12s ease;
+}
+.admin-root .a-tab:hover { color: #fff; background: rgba(255, 255, 255, .14); }
+.admin-root .a-tab[aria-current="page"] {
+  color: var(--a-brand); background: #fff; font-weight: 700;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .3);
+}
+
+/* ── cards ────────────────────────────────────────────────────────────── */
+
+.admin-root .a-card {
+  background: var(--a-surface);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  box-shadow: var(--a-elev);
+  padding: 16px 18px;
+}
+/* The rail states the verdict before a number is read. */
+.admin-root .a-card--up      { border-left: 4px solid var(--a-up); }
+.admin-root .a-card--down    { border-left: 4px solid var(--a-down); }
+.admin-root .a-card--neutral { border-left: 4px solid var(--a-c4); }
+
+/* ── stat tiles & the hero ────────────────────────────────────────────── */
+
+.admin-root .a-tiles { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+/* Each tile is a tinted block: the tint carries identity, the dark ink on top
+   carries the value. That pairing is what makes the low-contrast hues legal. */
+.admin-root .a-tile {
+  padding: 9px 13px; border-radius: var(--a-radius-s);
+  background: var(--a-well); border: 1px solid transparent; min-width: 74px;
+}
+.admin-root .a-tile--c1 { background: var(--a-c1-tint); border-color: color-mix(in oklab, var(--a-c1) 22%, transparent); }
+.admin-root .a-tile--c2 { background: var(--a-c2-tint); border-color: color-mix(in oklab, var(--a-c2) 22%, transparent); }
+.admin-root .a-tile--c3 { background: var(--a-c3-tint); border-color: color-mix(in oklab, var(--a-c3) 22%, transparent); }
+.admin-root .a-tile--c4 { background: var(--a-c4-tint); border-color: color-mix(in oklab, var(--a-c4) 22%, transparent); }
+.admin-root .a-tile--c5 { background: var(--a-c5-tint); border-color: color-mix(in oklab, var(--a-c5) 22%, transparent); }
+.admin-root .a-tile--c6 { background: var(--a-c6-tint); border-color: color-mix(in oklab, var(--a-c6) 22%, transparent); }
+.admin-root .a-tile--up   { background: var(--a-up-tint);   border-color: color-mix(in oklab, var(--a-up) 25%, transparent); }
+.admin-root .a-tile--down { background: var(--a-down-tint); border-color: color-mix(in oklab, var(--a-down) 25%, transparent); }
+
+/* Label ink is darker than --a-mute on purpose: at 9px these are small text,
+   so they owe AA (4.5:1), and --a-mute measured 3.88-4.20:1 against the pale
+   tints. #4e5573 clears every tint at 6.08:1 or better. */
+.admin-root .a-tile-label {
+  font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: #4e5573; white-space: nowrap;
+  margin-bottom: 3px;
+}
+/* Proportional figures — tabular-nums makes a standalone number look loose at
+   display sizes. Tabular is for COLUMNS, see .a-table. */
+.admin-root .a-tile-value { font-size: 15px; font-weight: 750; color: var(--a-ink); line-height: 1.15; }
+.admin-root .a-hero { font-size: 38px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.admin-root .a-up   { color: var(--a-up); }
+.admin-root .a-down { color: var(--a-down); }
+.admin-root .a-flat { color: var(--a-mute); }
+
+/* ── chips ────────────────────────────────────────────────────────────── */
+
+.admin-root .a-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+  white-space: nowrap; line-height: 1.6; border: 1px solid transparent;
+}
+.admin-root .a-chip--index { color: #1d4f8f; background: var(--a-c1-tint); border-color: color-mix(in oklab, var(--a-c1) 30%, transparent); }
+.admin-root .a-chip--stock { color: #96401d; background: var(--a-c2-tint); border-color: color-mix(in oklab, var(--a-c2) 30%, transparent); }
+.admin-root .a-chip--mcx   { color: #0d6e4c; background: var(--a-c3-tint); border-color: color-mix(in oklab, var(--a-c3) 30%, transparent); }
+.admin-root .a-chip--paper { color: var(--a-mute); border-color: var(--a-line); border-style: dashed; }
+.admin-root .a-chip--live  { color: #fff; background: linear-gradient(180deg, #f0574a, var(--a-down)); }
+
+.admin-root .a-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
+.admin-root .a-dot { width: 7px; height: 7px; border-radius: 999px; flex: none; }
+.admin-root .a-dot--good     { background: var(--a-good); }
+.admin-root .a-dot--warn     { background: var(--a-warn); }
+.admin-root .a-dot--serious  { background: var(--a-c2); }
+.admin-root .a-dot--critical { background: var(--a-critical); }
+.admin-root .a-dot--idle     { background: var(--a-faint); }
+
+/* ── dense tables ─────────────────────────────────────────────────────── */
+
+.admin-root .a-tablewrap {
+  overflow-x: auto; border-radius: var(--a-radius-s);
+  border: 1px solid var(--a-line); background: var(--a-surface);
+}
+.admin-root .a-table {
+  border-collapse: collapse; width: 100%;
+  font-variant-numeric: tabular-nums;   /* columns of numbers must align */
+}
+.admin-root .a-table th {
+  font-size: 9px; font-weight: 800; letter-spacing: .11em;
+  text-transform: uppercase; color: var(--a-brand);
+  padding: 10px 11px; text-align: right; white-space: nowrap;
+  background: linear-gradient(180deg, #f2eeff, #ece7fb);
+  border-bottom: 1px solid color-mix(in oklab, var(--a-c4) 22%, transparent);
+  position: sticky; top: 0; z-index: 1;
+}
+.admin-root .a-table th:first-child,
+.admin-root .a-table td:first-child { text-align: left; }
+.admin-root .a-table td {
+  font-size: 12.5px; color: var(--a-ink-2);
+  padding: 9px 11px; text-align: right;
+  border-bottom: 1px solid var(--a-hair);
+}
+.admin-root .a-table tbody tr { transition: background .1s ease; }
+.admin-root .a-table tbody tr:nth-child(even) td { background: #fafbff; }
+.admin-root .a-table tbody tr:hover td { background: var(--a-c4-tint); }
+.admin-root .a-table tbody tr:last-child td { border-bottom: none; }
+.admin-root .a-table .a-num { font-family: var(--a-mono); font-size: 12px; }
+.admin-root .a-table .a-strong { color: var(--a-ink); font-weight: 700; }
+
+/* ── controls ─────────────────────────────────────────────────────────── */
+
+.admin-root .a-muted { color: var(--a-mute); font-size: 12.5px; }
+.admin-root .a-btn {
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px; border-radius: var(--a-radius-s);
+  background: var(--a-surface); border: 1px solid var(--a-line); color: var(--a-ink);
+  transition: background .12s ease, border-color .12s ease;
+}
+.admin-root .a-btn:hover:not(:disabled) { background: var(--a-c4-tint); border-color: color-mix(in oklab, var(--a-c4) 30%, transparent); }
+.admin-root .a-btn:disabled { opacity: .5; cursor: default; }
+.admin-root .a-select, .admin-root input[type="text"], .admin-root input[type="number"] {
+  font: inherit; font-size: 12.5px; padding: 7px 11px;
+  border-radius: var(--a-radius-s); border: 1px solid var(--a-line);
+  background: var(--a-surface); color: var(--a-ink);
+}
+.admin-root .a-select:focus, .admin-root input:focus {
+  outline: none; border-color: var(--a-brand-2);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--a-brand-2) 20%, transparent);
+}
+.admin-root .a-sectionhead {
+  font-size: 9px; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--a-brand); margin: 0 0 6px;
+}
+
+/* Children that still reference the app's own tokens inherit this console's
+   palette, so nothing renders against the wrong ground. */
+.admin-root {
+  --ink: var(--a-ink); --ink-1: var(--a-ink); --ink-2: var(--a-ink-2);
+  --ink-3: var(--a-mute); --mute: var(--a-mute); --muted: var(--a-mute);
+  --paper: var(--a-ground); --paper-2: var(--a-surface); --paper-3: var(--a-well);
+  --card: var(--a-surface); --line: var(--a-line); --line-2: var(--a-hair);
+  --up: var(--a-up); --down: var(--a-down); --warn: var(--a-warn);
+  --accent: var(--a-brand); --rule: var(--a-line);
+  --elev-1: var(--a-elev); --elev-2: var(--a-elev);
+}

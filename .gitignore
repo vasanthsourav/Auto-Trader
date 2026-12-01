@@ -1,0 +1,61 @@
+# Rust
+/target
+**/*.rs.bk
+Cargo.lock.orig
+
+# Reference clones (Java systems we mirror — kept OUTSIDE the workspace, never committed)
+/_reference/
+# Reference material (legacy Java repos + schema) — local context only, never pushed.
+/reference/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local env / secrets — .env.dev holds DB creds + a funded LLM key; the
+# old `*.env` glob does NOT match dot-prefixed variants like .env.dev.
+*.env
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Independent git repos living alongside arya (each has its own Bitbucket
+# remote: paper-trade-api, samco-chat→trade-terminal, backtest-engine).
+# Never track them here — they'd become broken gitlink stubs.
+/backtest-engine/
+
+# Python / Node build artifacts (paper-trade-backend, trade-terminal,
+# backtest-engine — 2026-07-02 restructure)
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/dist/
+**/*.log
+paper-trade-backend/paper-trade-api/logs/
+backtest-engine/backtest-engine/logs/
+
+# Local validation artifacts (screenshots, playwright)
+/bkp/
+.playwright-mcp/
+
+# Local-machine docker overrides (e.g. host port remaps) — not shared.
+docker-compose.override.yml
+.claude
+.Reference
+._reference
+# Local test config (DB/Mongo endpoints + creds) — never committed.
+ops/local.env
+
+# Not shipped to the beta code repo (local context / dev notes / deployment configs owned by infra).
+/infra/
+/docs/
+/DESIGN.md
+/STATUS.md
+/TODO.md
+
+# self-hosted secrets and settings
+.env
+settings.env

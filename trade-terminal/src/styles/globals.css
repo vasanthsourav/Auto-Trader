@@ -1,0 +1,2051 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap');
+
+/* Trade Terminal Design System — professional slate + institutional blue
+   (2026-07-02 restyle; replaced the warm cream/coral chat palette). */
+:root {
+  /* DS Font stacks */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* ── NAVY + MUSTARD, BRUTALIST (2026-09-29) ─────────────────────────────
+     Chosen by the operator from a 10-tone comparison after three earlier
+     restyles were rejected as "only a colour change". This one is structural:
+     hard navy outlines, offset shadows with NO blur, square corners, and an
+     oat ground so white cards read as objects sitting ON something.
+
+     THE RULE THAT KEEPS IT READABLE. Mustard is the only decorative colour,
+     and it is used sparingly — on the primary card's rail and the active nav
+     item. P&L stays green/red and nothing else in the furniture is allowed to
+     be green or red, so a coloured number always means money. That is why the
+     earlier accent was retired: a green brand next to green profit made the
+     two compete, and it is why oxblood was rejected as a ground. */
+  --paper: #EDE9DF;        /* oat ground */
+  --paper-2: #E4DFD2;
+  --paper-3: #DAD4C4;
+  --ink: #131B33;          /* navy — text AND every border */
+  --ink-2: #39435F;
+  --ink-3: #5E6780;
+  --mute: #5E6780;         /* darkened from #6C7593: that was 4.33:1 on the card, under AA */
+  --line: #131B33;         /* borders are the ink colour: brutalism has no hairlines */
+  --line-2: #DAD4C4;       /* the one soft rule, for inside-table row dividers */
+
+  /* Accent — mustard. Brand/structure only, never P&L. */
+  --accent: #F2C23E;
+  --accent-ink: #131B33;   /* navy ON mustard — mustard is too light for white */
+  --accent-hover: #DCAE2A;
+  --accent-tint: #FBEFCB;
+  /* Mustard as a FILL works; mustard as TEXT does not — #F2C23E on the oat
+     ground is about 1.5:1, illegible. Anything that colours *text* with the
+     accent uses this darker step instead, which clears 4.5:1 on both the
+     ground and the card. */
+  --accent-text: #7A5A0C;
+
+  /* Semantic — money colours reserved for money */
+  --up: #136B4A;
+  --down: #B32B3C;
+  --warn: #8A6410;
+  --info: #24457E;
+
+  /* Surface */
+  --card: #FBF9F3;
+  --chip: #E4DFD2;
+
+  /* Elevation — HARD offset, zero blur. A blurred shadow is the one thing that
+     instantly un-brutalises a card, so these are deliberately not soft. */
+  --shadow: 3px 3px 0 var(--ink);
+  --shadow-float: 5px 5px 0 var(--ink);
+  --shadow-modal: 8px 8px 0 var(--ink);
+
+  /* Radius — square. Kept as variables so a component that asks for a radius
+     gets 0 rather than reintroducing a rounded corner on its own. */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-xs: 0px;
+  --radius-full: 9999px;   /* pills/dots only — a 0 here would square the status dots */
+
+  /* CHART MARKS (2026-07-31) — separate from --up/--down: text and fills have
+     different jobs. Both pairs were run through the palette validator, not
+     eyeballed. The positive pole is teal-shifted because plain green/red
+     collapses under deuteranopia (measured deltaE 8.0, and only 5.7 at the
+     darker steps dark mode needs); teal lifts it to 10.0 light / 11.5 dark.
+     Hue is never the sole cue anyway — bars sit above/below a zero baseline
+     and carry a signed value. */
+  --chart-up: #0b8f80;
+  --chart-down: #be4238;
+  --chart-grid: #E2E8F0;
+  --chart-zero: #CBD5E1;
+}
+[data-theme="dark"] {
+  /* NAVY + MUSTARD, INVERTED (2026-09-29). The light theme draws navy lines on
+     oat; dark draws OAT lines on navy — same language, not a different one.
+     The offset shadow is kept and tinted oat, because a black shadow on a
+     near-black ground is invisible and the card would lose its lift entirely. */
+  --paper: #0B1226;
+  --paper-2: #131B33;
+  --paper-3: #1B2444;
+  --ink: #EDE9DF;          /* oat — text AND borders */
+  --ink-2: #C3BDAC;
+  --ink-3: #9A947F;
+  --mute: #8B8674;
+  --line: #EDE9DF;
+  --line-2: #2C3757;       /* the soft in-table row rule */
+  --accent: #F2C23E;
+  --accent-ink: #131B33;
+  --accent-hover: #FFD45F;
+  --accent-tint: rgba(242, 194, 62, 0.16);
+  --accent-text: #F2C23E;   /* on navy, full mustard IS legible */
+  --up: #4ADE80;
+  --down: #FF6B7D;
+  --card: #141D38;
+  --chip: #1B2444;
+  --shadow: 3px 3px 0 rgba(237,233,223,0.85);
+  --shadow-float: 5px 5px 0 rgba(237,233,223,0.85);
+  --shadow-modal: 8px 8px 0 rgba(237,233,223,0.9);
+  /* Re-stepped for the dark band (OKLCH L 0.48-0.67) and the dark surface — a
+     naive flip of the light values failed both the band and the CVD check. */
+  --chart-up: #0d968f;
+  --chart-down: #cc5844;
+  --chart-grid: #1E293B;
+  --chart-zero: #334155;
+
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  /* leading tuned for dense tabular data; prose blocks set their own */
+  line-height: 1.42;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.serif, .display-font { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
+.mono { font-family: var(--font-mono); font-feature-settings: "tnum"; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+
+/* Suppress the browser's default blue focus outline (visible on the
+   mode pill and iconbtns in dark mode) and provide a tasteful coral
+   focus-visible ring for keyboard users only. */
+button:focus, a:focus, [role="button"]:focus { outline: none; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible,
+.mode-pill button:focus-visible, .iconbtn:focus-visible,
+.profile-btn:focus-visible, .chip:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* ===== App shell ===== */
+.app {
+  display: grid;
+  /* main | dock | icon rail — the chat history rail is gone. */
+  grid-template-columns: 1fr 0px 56px;
+  grid-template-rows: 48px 1fr;
+  height: 100%;
+  background: var(--paper);
+}
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  z-index: 30;
+  height: 48px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+}
+/* Logo: dark slate disc with a coral letter mark. Restrained next to
+   other accent surfaces (new-chat button, profile, selected states)
+   instead of competing as a third loud coral block. */
+.brand .logo {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--paper);
+  display: grid; place-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.brand .logo img {
+  width: 100%; height: 100%; object-fit: contain;
+  display: block;
+}
+[data-theme="dark"] .brand .logo {
+  background: var(--paper-2);
+}
+.brand .wordmark {
+  font-family: var(--font-display); font-weight: 600; font-size: 18px;
+  letter-spacing: -0.02em; color: var(--ink);
+}
+.brand .sub { font-size: 11px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Mode pill toggle (Chat / Paper Trade) — proper segmented control.
+   32px tall to align with the rest of the topbar chrome. Active segment
+   reads as a clear raised tile in both themes; inactive is muted ink-3. */
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-full);
+  padding: 3px;
+  gap: 0;
+  position: relative;
+}
+.mode-pill button {
+  height: 24px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  white-space: nowrap;
+  transition: color 150ms ease, background 150ms ease, font-weight 150ms ease;
+  cursor: pointer;
+}
+.mode-pill button:not(.active):hover { color: var(--ink-2); }
+.mode-pill button.active {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--line) inset;
+}
+[data-theme="dark"] .mode-pill button.active {
+  background: var(--paper-3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-2) inset;
+}
+/* Drop the green live-dot — Paper Trade isn't a "live" state, the dot
+   read as a stray notification. Keep the rule so existing markup
+   doesn't break, but hide it. */
+.mode-pill .dot { display: none; }
+
+.topbar-spacer { flex: 1; }
+.market-clock { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); align-items: center; }
+.market-clock > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.market-clock .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--up); display: inline-block; margin-right: 6px; box-shadow: 0 0 0 3px color-mix(in oklab, var(--up) 20%, transparent); flex: 0 0 auto; }
+.market-clock .dot.off { background: var(--mute); box-shadow: none; }
+.ticker-tape {
+  display: flex; gap: 18px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 820px;
+}
+.ticker-tape .tk { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; font-size: 12px; }
+.ticker-tape .tk .sym { font-weight: 600; }
+.ticker-tape .tk .pc.up { color: var(--up); } .ticker-tape .tk .pc.down { color: var(--down); }
+.tape-track { display: flex; gap: 18px; animation: tape 30s linear infinite; }
+@keyframes tape { to { transform: translateX(-50%); } }
+
+.iconbtn {
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  color: var(--ink-3); transition: 0.15s;
+}
+.iconbtn:hover { background: var(--paper-2); color: var(--ink); }
+
+/* ===== Profile avatar (top-right) =====
+   Single 32px circle, neutral mid-tone surface, initial in ink. Same
+   minimal pattern as Stripe / Linear / Notion top-right account chip.
+   No chevron, no pill chrome — the click affordance is the hover. */
+.profile-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--paper-3);
+  color: var(--ink);
+  border: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 600; font-size: 13px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, transform 100ms ease;
+  user-select: none;
+  flex: 0 0 auto;
+}
+.profile-btn:hover {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.profile-btn:active { transform: scale(0.95); }
+
+/* Legacy classes kept so any other call sites don't break. */
+.avatar, .profile-avatar { display: none; }
+
+/* ===== Left rail ===== */
+.rail {
+  width: 248px;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: width 0.25s cubic-bezier(.2,.7,.2,1);
+}
+.rail.collapsed { width: 52px; }
+.rail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+.rail-head .title { font-family: var(--font-display); font-size: 14px; font-weight: 600; }
+.new-chat {
+  margin: 10px 12px 4px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 11px; border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--accent-ink);
+  font-weight: 500; font-size: 13px;
+  transition: 0.15s;
+}
+.new-chat:hover { background: var(--accent-hover); }
+.new-chat .plus { font-size: 16px; line-height: 1; }
+.rail-scroll { overflow-y: auto; padding: 8px 0 16px; flex: 1; }
+.rail-group { padding: 10px 12px 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.rail-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; font-size: 13px; color: var(--ink-2);
+  cursor: pointer; border-left: 2px solid transparent;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rail-item:hover { background: var(--paper-2); }
+.rail-item.active { background: var(--accent-tint); border-left-color: var(--accent); color: var(--ink); font-weight: 500; }
+.rail-item .bullet { width: 4px; height: 4px; border-radius: 50%; background: var(--mute); flex: 0 0 auto; }
+.rail-item.pinned .bullet { background: var(--accent); }
+
+.rail.collapsed .rail-head,
+.rail.collapsed .rail-scroll { display: none; }
+.rail.collapsed .new-chat { justify-content: center; padding: 9px; margin: 12px 10px; }
+.rail.collapsed .new-chat span:not(.plus) { display: none; }
+
+/* ===== Chat pane ===== */
+.main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+.chat-scroll { min-height: 0; overflow-y: auto; padding: 32px 0 24px; scroll-behavior: smooth; }
+.chat-wrap { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+.persona-hero {
+  margin: 12px auto 40px;
+  text-align: center;
+}
+.persona-hero .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-bottom: 14px; font-weight: 500; }
+.persona-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: 38px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 6px; text-wrap: balance; color: var(--ink); }
+.persona-hero h1 em { font-style: normal; font-weight: 400; color: var(--ink-3); display: block; margin-top: 2px; }
+.persona-hero .dek { color: var(--ink-3); max-width: 560px; margin: 0 auto 28px; font-size: 15px; text-wrap: pretty; line-height: 1.5; }
+.persona-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
+.persona-card {
+  text-align: left;
+  padding: 16px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--line);
+  cursor: pointer; transition: 0.15s ease;
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 148px;
+}
+.persona-card:hover { border-color: var(--ink-3); box-shadow: var(--shadow); }
+.persona-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+[data-theme="dark"] .persona-card.selected {
+  background: color-mix(in oklab, var(--accent) 14%, var(--card));
+}
+.persona-card .glyph {
+  font-family: var(--font-display); font-size: 20px; line-height: 1;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: var(--paper-2); display: grid; place-items: center;
+  transition: 0.15s ease;
+}
+.persona-card.selected .glyph { background: var(--accent); color: var(--accent-ink); }
+.persona-card .label { font-weight: 600; font-size: 14px; line-height: 1.25; color: var(--ink); }
+.persona-card .meta { font-size: 12px; color: var(--mute); line-height: 1.4; margin-top: auto; }
+.persona-card.selected .meta { color: var(--ink-2); }
+
+.prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; justify-content: center; }
+.chip {
+  display: inline-flex; gap: 8px; align-items: center;
+  padding: 8px 13px; border-radius: var(--radius-full);
+  background: var(--card); border: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-2);
+  transition: 0.15s ease;
+  cursor: pointer;
+}
+.chip:hover { background: var(--accent-tint); color: var(--accent); border-color: var(--accent); }
+.chip .tag { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); }
+.chip:hover .tag { color: var(--accent); }
+
+/* ===== Message bubbles ===== */
+.msg { margin: 0 0 28px; }
+.msg-user {
+  display: flex; justify-content: flex-end;
+}
+.msg-user .bubble {
+  background: var(--ink); color: var(--paper);
+  padding: 11px 15px; border-radius: 16px 16px 4px 16px;
+  max-width: 70%; font-size: 14px; line-height: 1.5;
+}
+.msg-agent .agent-head {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 10px;
+  font-size: 12px; color: var(--mute);
+}
+.agent-mark {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 12px;
+}
+.agent-name { font-weight: 600; color: var(--ink-2); font-family: var(--font-display); }
+.agent-body { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.agent-body p { margin: 0 0 10px; }
+.agent-body strong { color: var(--ink); font-weight: 600; }
+.agent-body h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--ink); margin: 0 0 4px; letter-spacing: -0.01em; }
+.agent-body em { color: var(--ink-3); }
+.agent-body table {
+  border-collapse: separate; border-spacing: 0;
+  width: 100%;
+  margin: 10px 0 14px;
+  font-size: 13.5px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.agent-body th,
+.agent-body td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.agent-body tr:last-child td { border-bottom: none; }
+.agent-body th {
+  background: color-mix(in oklab, var(--ink-3) 6%, var(--paper));
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.agent-body td:last-child,
+.agent-body th:last-child { text-align: right; }
+.agent-body td:first-child { color: var(--ink-3); font-size: 12.5px; }
+.agent-body td:not(:first-child) {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.agent-body td strong { color: var(--ink); }
+.agent-body tbody tr:hover { background: color-mix(in oklab, var(--ink-3) 3%, var(--paper)); }
+
+/* Follow-up suggestion chips: rendered under an agent message after
+   the artifact (if any). The SOUL emits up to two short questions in
+   a [FOLLOWUPS] tail block; samco-api strips it and forwards them as
+   `suggestions`. Tapping one re-sends it as the user's next turn. */
+.suggestions-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 14px 0 0;
+}
+.suggestion-chip {
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  line-height: 1.35;
+  max-width: 100%;
+}
+.suggestion-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.suggestion-chip:disabled:hover { background: var(--card); color: var(--ink-2); border-color: var(--line-2); }
+
+/* ===== Reasoning ribbon (novel) ===== */
+.reason {
+  border-left: 2px solid var(--accent);
+  padding: 10px 14px;
+  margin: 6px 0 14px;
+  background: color-mix(in oklab, var(--accent) 6%, var(--paper));
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.reason-head { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-3); }
+.reason-head .spinner { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink-3); border-top-color: transparent; animation: spin 0.8s linear infinite; }
+.reason-head .chev { margin-left: auto; opacity: 0.6; font-size: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.reason.done .reason-head .spinner { border: 1.5px solid var(--up); border-top-color: transparent; animation: none; background: var(--up); }
+.reason-steps { margin-top: 8px; padding-left: 4px; display: grid; gap: 4px; }
+.reason-step { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); display: flex; gap: 8px; }
+.reason-step .k { color: var(--mute); }
+.reason-step .t { color: var(--ink-2); }
+.reason-skills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0 6px; margin-bottom: 4px; border-bottom: 1px dashed var(--line); }
+.reason-skills-label { font-size: 11px; color: var(--mute); font-weight: 500; }
+.reason-skill-chip { font-size: 10.5px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); }
+.reason-skill-chip.soul { background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); }
+.reason-skill-chip.tool { background: var(--paper-2); color: var(--ink-2); font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--line); }
+.reason-skills-none { font-size: 10.5px; color: var(--mute); font-style: italic; }
+
+/* ===== Artifact card generic ===== */
+.art {
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  margin: 10px 0 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.art-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.art-head .kind { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.art-head .title { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.art-head .meta { margin-left: auto; font-size: 12px; color: var(--mute); }
+.art-body { padding: 16px; }
+
+/* Price chart */
+.price-card { display: grid; grid-template-columns: 1fr; }
+.price-hero { display: flex; align-items: baseline; gap: 14px; padding: 14px 16px 6px; }
+.price-hero .sym { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.price-hero .nm { font-size: 12px; color: var(--mute); }
+.price-hero .px { font-family: var(--font-mono); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin-left: auto; }
+.price-hero .pc { font-family: var(--font-mono); font-size: 14px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+.price-hero .pc.up { background: color-mix(in oklab, var(--up) 15%, transparent); color: var(--up); }
+.price-hero .pc.down { background: color-mix(in oklab, var(--down) 15%, transparent); color: var(--down); }
+.chart-svg { width: 100%; height: 220px; display: block; }
+.chart-tabs { display: flex; gap: 2px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--paper-2); }
+.chart-tabs button { padding: 4px 10px; border-radius: 6px; font-size: 11.5px; color: var(--ink-3); font-family: var(--font-mono); }
+.chart-tabs button.on { background: var(--ink); color: var(--paper); }
+.indi-row { display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); flex-wrap: wrap; }
+.indi-row .pill { padding: 3px 8px; border-radius: 6px; background: var(--paper-2); }
+
+/* Order ticket */
+.ticket { padding: 14px 16px; }
+.ticket-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; border-bottom: 1px dashed var(--line-2); }
+.ticket-row:last-child { border: 0; }
+.ticket-row .k { color: var(--mute); }
+.ticket-row .v { font-family: var(--font-mono); font-weight: 500; }
+.ticket-cta { display: flex; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--line); background: var(--paper-2); }
+.btn-primary, .btn-secondary, .btn-ghost {
+  padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 13px;
+  transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--accent) 60%, transparent); }
+.btn-primary.sell { background: var(--down); color: #fff; }
+.btn-primary.sell:hover { box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--down) 60%, transparent); }
+.btn-secondary { background: var(--paper-3); color: var(--ink); }
+.btn-ghost { color: var(--ink-3); }
+.btn-ghost:hover { color: var(--ink); }
+
+/* Portfolio snapshot */
+.snap-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; padding: 16px; }
+.snap-stat { padding: 14px; border-radius: 10px; background: var(--paper-2); }
+.snap-stat .k { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.snap-stat .v { font-family: var(--font-mono); font-size: 22px; font-weight: 600; margin-top: 4px; letter-spacing: -0.02em; }
+.snap-stat .d { font-size: 12px; margin-top: 4px; font-family: var(--font-mono); }
+.alloc-donut { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: center; }
+.alloc-list { font-size: 12px; display: grid; gap: 6px; }
+.alloc-list .row { display: flex; align-items: center; gap: 8px; }
+.alloc-list .sw { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+.alloc-list .nm { flex: 1; }
+.alloc-list .v { font-family: var(--font-mono); color: var(--ink-3); }
+
+/* Payoff */
+.payoff-wrap { padding: 12px 16px; }
+.payoff-legs { display: flex; gap: 10px; margin-bottom: 10px; font-size: 12px; flex-wrap: wrap; }
+.leg-pill { padding: 4px 10px; border-radius: 6px; background: var(--paper-2); font-family: var(--font-mono); font-size: 11.5px; }
+.leg-pill.buy { border-left: 2px solid var(--up); }
+.leg-pill.sell { border-left: 2px solid var(--down); }
+.payoff-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); margin-top: 10px; }
+.payoff-stats .st { font-size: 11px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+.payoff-stats .st .v { display: block; font-family: var(--font-mono); font-size: 14px; color: var(--ink); font-weight: 600; letter-spacing: 0; margin-top: 3px; text-transform: none; }
+
+/* Backtest */
+.bt-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.bt-stats .cell { background: var(--card); padding: 12px; }
+.bt-stats .cell .k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.bt-stats .cell .v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; margin-top: 3px; }
+
+/* News */
+.news-list { padding: 8px 0; }
+.news-item { padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: 0.15s; }
+.news-item:last-child { border-bottom: 0; }
+.news-item:hover { background: var(--paper-2); }
+.news-item .sent { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 8px; transform: translateY(-1px); }
+.news-item .sent.pos { background: var(--up); } .news-item .sent.neg { background: var(--down); } .news-item .sent.neu { background: var(--mute); }
+.news-item .t { font-size: 13.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.news-item .m { font-size: 11.5px; color: var(--mute); margin-top: 4px; font-family: var(--font-mono); }
+
+/* Screener */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { padding: 10px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--line); }
+.tbl th { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); font-weight: 600; background: var(--paper-2); position: sticky; top: 0; }
+.tbl td.num { font-family: var(--font-mono); text-align: right; }
+/* Numeric column HEADERS must right-align with their values — without
+   this the header text sits left while cells sit right and every numeric
+   column looks mis-mapped (user report 2026-07-03). */
+.tbl th.num { text-align: right; }
+.tbl td .rank { color: var(--mute); font-family: var(--font-mono); margin-right: 8px; }
+.tbl tr:hover td { background: var(--paper-2); }
+
+/* Earnings */
+.earn { padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.earn-date { text-align: center; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--paper); min-width: 74px; }
+.earn-date .m { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+.earn-date .d { font-family: var(--font-display); font-size: 28px; font-weight: 500; line-height: 1; }
+.earn-meta { font-size: 12px; color: var(--mute); display: grid; gap: 3px; }
+.earn-meta .sym { font-family: var(--font-display); font-size: 16px; color: var(--ink); font-weight: 600; }
+
+/* Risk */
+.risk-bars { display: grid; gap: 10px; padding: 14px 16px; }
+.risk-bar { display: grid; grid-template-columns: 90px 1fr 60px; gap: 10px; align-items: center; font-size: 12px; }
+.risk-bar .nm { color: var(--ink-3); }
+.risk-bar .track { height: 8px; border-radius: 99px; background: var(--paper-3); overflow: hidden; }
+.risk-bar .fill { height: 100%; background: var(--ink); border-radius: 99px; }
+.risk-bar .fill.high { background: var(--down); }
+.risk-bar .fill.med { background: var(--warn); }
+.risk-bar .fill.low { background: var(--up); }
+.risk-bar .v { font-family: var(--font-mono); text-align: right; }
+
+.greeks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.greeks .g { background: var(--card); padding: 10px 12px; }
+.greeks .g .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.greeks .g .v { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+/* Comparison */
+.cmp { display: grid; grid-template-columns: 1fr repeat(3, 1fr); }
+.cmp .hd, .cmp .rw { display: contents; }
+.cmp .c { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.cmp .c.lbl { color: var(--mute); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+.cmp .c.sym { font-family: var(--font-display); font-weight: 600; font-size: 15px; text-align: center; border-bottom-width: 2px; }
+.cmp .c.num { font-family: var(--font-mono); text-align: center; }
+.cmp .c.best { background: color-mix(in oklab, var(--accent) 18%, transparent); font-weight: 600; }
+
+/* Heatmap */
+.heat-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: 14px 16px; }
+.heat-cell { aspect-ratio: 1.3; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; font-size: 11px; position: relative; cursor: pointer; transition: 0.15s; }
+.heat-cell:hover { transform: scale(1.05); z-index: 2; box-shadow: 0 6px 20px -6px #00000060; }
+.heat-cell .s { font-family: var(--font-mono); font-weight: 600; }
+.heat-cell .p { font-family: var(--font-mono); font-size: 10px; opacity: 0.9; }
+
+/* Composer */
+.composer-wrap {
+  border-top: 1px solid var(--line);
+  padding: 14px 28px 18px;
+  background: var(--paper);
+}
+.composer-wrap .inner { max-width: 880px; margin: 0 auto; }
+.composer {
+  display: flex; align-items: flex-end; gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  padding: 10px 10px 10px 14px;
+  transition: 0.15s;
+}
+.composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 15%, transparent); }
+.composer textarea {
+  flex: 1; background: transparent; border: 0; outline: 0; resize: none;
+  min-height: 24px; max-height: 180px; padding: 6px 0; font-size: 14.5px; line-height: 1.5;
+}
+.composer textarea::placeholder { color: var(--mute); }
+.composer .send {
+  width: 34px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; flex: 0 0 auto;
+  transition: 0.15s;
+}
+.composer .send:disabled { background: var(--paper-3); color: var(--mute); cursor: not-allowed; }
+.composer .send:not(:disabled):hover { background: var(--accent-hover); }
+.composer-hints { display: flex; gap: 10px; margin-top: 8px; font-size: 11px; color: var(--mute); align-items: center; }
+.composer-hints .help {
+  position: relative;
+  cursor: help;
+  color: var(--ink-3); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.help-tip {
+  position: absolute; bottom: calc(100% + 8px); left: 0;
+  width: 340px;
+  background: var(--ink); color: var(--paper);
+  border-radius: 12px; padding: 12px 14px;
+  font-size: 12px; line-height: 1.5;
+  box-shadow: 0 20px 40px -15px #00000060;
+  opacity: 0; pointer-events: none; transform: translateY(4px);
+  transition: 0.15s;
+  z-index: 50;
+}
+.composer-hints .help:hover .help-tip { opacity: 1; transform: translateY(0); }
+.help-tip h5 { margin: 0 0 8px; font-family: var(--font-display); font-size: 13px; color: var(--accent); font-weight: 600; }
+.help-tip ul { margin: 0; padding: 0; list-style: none; }
+.help-tip li { padding: 3px 0; color: var(--paper-3); }
+.help-tip li b { color: var(--accent); font-weight: 500; margin-right: 4px; }
+
+/* ===== Right dock (TradingView-style) ===== */
+.dock {
+  /* Span BOTH the panel column (2 = dockWidth) and the rail column (3 = 56px).
+     Was `3 / -1`, which pinned the whole dock into just the 56px rail column —
+     the rail ate all of it and the flex:1 panel collapsed to 0px (invisible),
+     while the panel-width grid column sat empty. 2/-1 gives the panel its width. */
+  grid-column: 2 / -1;
+  grid-row: 2;
+  background: var(--paper);
+  border-left: 1px solid var(--line-2);
+  display: flex; flex-direction: row;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+/* Expand-to-overlay — a large centred view so rich panels (equity curve,
+   edge scorecard, coach) have room to breathe. Click backdrop / Esc to close. */
+.dock-max-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(15, 23, 42, 0.55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px;
+  animation: dockMaxIn 0.14s ease-out;
+}
+@keyframes dockMaxIn { from { opacity: 0; } to { opacity: 1; } }
+.dock-max-card {
+  width: min(1040px, 94vw); max-height: 88vh;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.38);
+}
+.dock-max-head {
+  flex: 0 0 auto; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--paper);
+}
+.dock-max-title {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--ink);
+}
+.dock-max-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 10px 14px; }
+
+.dock-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+}
+.dock-panel-head {
+  height: 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  flex: 0 0 auto;
+}
+.dock-panel-title {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.dock-rail {
+  width: 56px;
+  flex: 0 0 56px;
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: 6px 0;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  gap: 2px;
+}
+.dock-rail-btn {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 56px;
+  margin: 0 6px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  gap: 4px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.dock-rail-btn:hover { background: var(--paper-2); color: var(--ink); }
+.dock-rail-btn.active { background: var(--paper-2); color: var(--ink); }
+.dock-rail-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -6px; top: 10px; bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.dock-rail-label {
+  font-size: 9.5px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 48px;
+  text-overflow: ellipsis;
+}
+.dock-rail-count {
+  position: absolute;
+  top: 6px; right: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 600;
+  background: var(--paper-2); color: var(--ink-3);
+  border: 1px solid var(--line);
+  padding: 0 4px;
+  min-width: 14px; height: 14px;
+  border-radius: 7px;
+  display: grid; place-items: center;
+  font-feature-settings: "tnum";
+}
+.dock-rail-btn.active .dock-rail-count {
+  background: var(--accent-tint);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+.dock-body { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+
+/* Portfolio table */
+.port-tbl th { background: var(--paper); }
+.chg.up { color: var(--up); } .chg.down { color: var(--down); }
+
+/* Option chain ladder */
+.chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.chain-head { display: contents; }
+.chain-head .c { padding: 8px 8px; background: var(--paper-2); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); font-weight: 600; text-align: center; border-bottom: 1px solid var(--line); }
+.chain-row { display: contents; }
+.chain-row .c { padding: 6px 8px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 6px; align-items: center; min-width: 0; overflow: hidden; }
+.chain-row .strike { justify-content: center; font-weight: 600; background: var(--paper-2); color: var(--ink); }
+.chain-row .ce.itm, .chain-row .pe.itm { background: color-mix(in oklab, var(--accent) 10%, transparent); }
+.chain-row .oi-bar { height: 4px; background: var(--paper-3); border-radius: 99px; overflow: hidden; width: 32px; flex: 0 0 32px; }
+.chain-row .oi-bar .fill { height: 100%; background: var(--ink-3); }
+.chain-row .ltp { font-weight: 600; color: var(--ink); }
+.chain-atm {
+  grid-column: 1 / -1; height: 2px; background: var(--accent); margin: 0; position: relative;
+}
+.chain-atm::after {
+  content: "ATM"; position: absolute; right: 12px; top: -8px;
+  font-size: 9px; font-family: var(--font-sans); letter-spacing: 0.1em;
+  background: var(--accent); color: var(--accent-ink); padding: 1px 6px; border-radius: 3px; font-weight: 700;
+}
+
+/* Watchlist */
+.watch { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; padding: 12px; }
+.watch-card { padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line-2); cursor: pointer; }
+.watch-card:hover { border-color: var(--ink); }
+.watch-card .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.watch-card .sym { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.watch-card .px { font-family: var(--font-mono); font-weight: 600; }
+.watch-card .sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); font-family: var(--font-mono); }
+.watch-card .spark { margin-top: 8px; height: 32px; }
+
+/* Strategies list */
+.strat-list { padding: 6px 0; }
+.strat-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; padding: 12px 16px; align-items: center; border-bottom: 1px solid var(--line); }
+.strat-row:hover { background: var(--paper-2); }
+.strat-live { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 3px color-mix(in oklab, var(--up) 20%, transparent); }
+.strat-live.paused { background: var(--mute); box-shadow: none; }
+.strat-live.paper { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in oklab, var(--warn) 20%, transparent); }
+.strat-name { font-family: var(--font-display); font-weight: 500; font-size: 14px; }
+.strat-meta { font-size: 11px; color: var(--mute); font-family: var(--font-mono); margin-top: 2px; }
+.strat-pnl { font-family: var(--font-mono); font-weight: 600; text-align: right; }
+.strat-pnl .d { font-size: 10px; color: var(--mute); font-weight: 400; }
+.strat-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+.strat-tag.live { background: color-mix(in oklab, var(--up) 18%, transparent); color: var(--up); }
+.strat-tag.paper { background: color-mix(in oklab, var(--warn) 18%, transparent); color: var(--warn); }
+.strat-tag.paused { background: var(--paper-3); color: var(--ink-3); }
+
+/* Saved-strategy rows (customer library — DockStrategies) */
+.strat-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px 8px;
+  font-size: 11px; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.strat-empty {
+  padding: 24px 18px;
+  font-size: 13px; color: var(--ink-2); line-height: 1.5;
+}
+.strat-row-saved {
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  padding: 12px 14px;
+  position: relative;
+}
+.strat-row-saved .strat-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.strat-row-saved .strat-name {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  font-family: var(--font-display); font-weight: 600; font-size: 14px;
+  color: var(--ink); letter-spacing: -0.005em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.strat-version {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink-3) 8%, var(--paper));
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+.strat-row-saved .strat-meta {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 11.5px; color: var(--ink-2); margin-top: 0;
+}
+.strat-row-saved .strat-meta.strat-meta-time {
+  font-size: 10.5px; color: var(--mute); font-family: var(--font-mono);
+}
+.strat-actions {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 2px;
+}
+.strat-run-btn {
+  font-size: 11px; font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 5px;
+  background: var(--ink-1); color: var(--paper);
+  border: none; cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.strat-run-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
+.strat-run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.iconbtn-text {
+  background: none; border: none; color: var(--ink-3);
+  font-size: 14px; cursor: pointer; padding: 2px 6px;
+  border-radius: 4px;
+}
+.iconbtn-text:hover { background: var(--paper-2); color: var(--ink); }
+.strat-menu-wrap { position: relative; }
+.strat-menu {
+  position: absolute; right: 0; top: 100%; margin-top: 4px;
+  min-width: 160px;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; box-shadow: 0 6px 20px rgba(20,17,13,0.10);
+  padding: 4px; z-index: 10;
+  display: flex; flex-direction: column;
+}
+.strat-menu button {
+  text-align: left; padding: 7px 10px;
+  background: none; border: none; cursor: pointer;
+  font-size: 12.5px; color: var(--ink-1);
+  border-radius: 4px;
+}
+.strat-menu button:hover { background: var(--paper-2); }
+
+/* Rule preview (expand-on-click) */
+.strat-row-saved {
+  display: block;
+  padding: 0;
+}
+.strat-row-saved.expanded {
+  background: color-mix(in oklab, var(--ink-3) 2%, var(--paper));
+}
+.strat-row-clickable {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  padding: 12px 14px 6px;
+  align-items: start;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.strat-row-clickable:hover { background: color-mix(in oklab, var(--ink-3) 4%, var(--paper)); }
+.strat-chev {
+  color: var(--ink-3); font-size: 11px;
+  align-self: center;
+  font-family: var(--font-mono);
+  margin-top: 4px;
+}
+.strat-actions-row {
+  padding: 0 14px 12px;
+  margin-top: 0;
+  justify-content: flex-end;
+}
+.strat-copy-btn {
+  font-size: 11px; font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 5px;
+  background: transparent; color: var(--ink-2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+.strat-copy-btn:hover { background: var(--paper-2); color: var(--ink); }
+.strat-any-symbol {
+  font-family: var(--font-mono);
+  font-size: 9.5px; font-weight: 500;
+  color: var(--ink-3);
+  background: transparent;
+  border: none;
+  letter-spacing: 0.04em;
+}
+.strat-preview {
+  padding: 4px 14px 14px;
+  font-size: 12px;
+  border-top: 1px dashed var(--line);
+  margin: 0 14px 14px;
+}
+.strat-preview-section { padding: 8px 0 4px; }
+.strat-preview-title {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.strat-rule-line {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px;
+  padding: 3px 0;
+  flex-wrap: wrap;
+}
+.strat-rule-line code {
+  font-family: var(--font-mono);
+  background: var(--paper-2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 11px;
+}
+.strat-rule-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink-3) 12%, var(--paper));
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  min-width: 32px;
+  text-align: center;
+}
+.strat-rule-tag.rule { background: color-mix(in oklab, #2563eb 14%, transparent); color: #2563eb; }
+.strat-rule-tag.stop { background: color-mix(in oklab, var(--down) 14%, transparent); color: var(--down); }
+.strat-rule-tag.target { background: color-mix(in oklab, var(--up) 14%, transparent); color: var(--up); }
+.strat-rule-tag.trail { background: color-mix(in oklab, #d97706 14%, transparent); color: #d97706; }
+.strat-rule-tag.time { background: color-mix(in oklab, var(--ink-3) 14%, transparent); color: var(--ink-3); }
+.strat-rule-meta { font-size: 10.5px; color: var(--ink-3); font-family: var(--font-mono); }
+.strat-preview-empty { font-size: 11px; color: var(--mute); font-style: italic; padding: 2px 0; }
+.strat-preview-foot {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-2);
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.strat-preview-foot code {
+  font-family: var(--font-mono);
+  background: var(--paper-2);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  color: var(--ink-1);
+}
+.strat-preview-loading {
+  padding: 12px 14px;
+  font-size: 12px; color: var(--ink-3);
+  border-top: 1px dashed var(--line);
+  margin: 0 14px 14px;
+}
+
+/* Tweaks panel */
+.tweaks {
+  position: fixed; right: 16px; bottom: 16px;
+  width: 280px;
+  background: var(--card); border: 1px solid var(--line-2);
+  border-radius: 14px; box-shadow: 0 20px 50px -20px #00000060;
+  padding: 14px 16px;
+  z-index: 100;
+  font-size: 13px;
+}
+.tweaks h4 { margin: 0 0 10px; font-family: var(--font-display); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+.tweaks .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.tweaks .row .k { color: var(--ink-3); }
+.tweaks select, .tweaks input[type=range] { background: var(--paper-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+.tweaks .sw { display: flex; gap: 4px; }
+.tweaks .sw button { padding: 4px 10px; border-radius: 6px; background: var(--paper-2); font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.tweaks .sw button.on { background: var(--ink); color: var(--paper); }
+
+/* Capabilities panel (Skills / Souls) */
+.capabilities {
+  position: fixed; right: 16px; top: 64px; bottom: 16px;
+  width: 380px;
+  background: var(--card); border: 1px solid var(--line-2);
+  border-radius: 14px; box-shadow: 0 20px 50px -20px #00000060;
+  padding: 14px 16px;
+  z-index: 100;
+  font-size: 13px;
+  display: flex; flex-direction: column;
+}
+.capabilities h4 { margin: 0 0 10px; font-family: var(--font-display); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+.cap-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.cap-tabs button { flex: 1; padding: 6px 10px; border-radius: 8px; background: var(--paper-2); font-size: 12px; font-weight: 500; color: var(--ink-3); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.cap-tabs button.on { background: var(--ink); color: var(--paper); }
+.cap-count { font-size: 10px; opacity: 0.75; }
+.cap-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.cap-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); }
+.cap-meta { flex: 1; min-width: 0; }
+.cap-name { font-weight: 600; font-size: 12.5px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.cap-ver { font-size: 10px; font-weight: 400; color: var(--mute); padding: 1px 5px; background: var(--paper-3); border-radius: 4px; }
+.cap-desc { font-size: 11.5px; color: var(--ink-3); line-height: 1.45; margin-top: 4px; }
+.cap-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
+.cap-tag-label { font-size: 10px; color: var(--mute); margin-right: 2px; }
+.cap-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--paper-3); color: var(--ink-3); }
+.cap-toggle { padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; min-width: 44px; }
+.cap-toggle.on { background: var(--ink); color: var(--paper); }
+.cap-toggle.off { background: var(--paper-3); color: var(--ink-3); border: 1px solid var(--line-2); }
+.cap-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+.cap-empty { color: var(--mute); padding: 12px; text-align: center; font-size: 12px; }
+.cap-err { color: var(--down); padding: 8px 10px; background: color-mix(in oklab, var(--down) 10%, transparent); border-radius: 6px; margin-bottom: 8px; font-size: 11.5px; }
+.cap-info { color: var(--up); padding: 8px 10px; background: color-mix(in oklab, var(--up) 12%, transparent); border-radius: 6px; margin-bottom: 8px; font-size: 11.5px; }
+.cap-actions { display: flex; gap: 6px; margin-bottom: 10px; }
+.cap-btn { flex: 1; padding: 7px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 600; }
+.cap-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cap-btn-secondary { flex: 0 0 36px; background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line-2); font-size: 14px; }
+.cap-btn-readonly { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line-2); cursor: default; font-weight: 500; }
+.cap-activity .cap-name { font-size: 12px; line-height: 1.4; }
+.cap-act-q { font-weight: 500; color: var(--ink); }
+.cap-act-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; font-size: 11px; }
+.cap-mute { color: var(--mute); font-size: 10.5px; }
+.cap-tag-on { background: var(--accent-tint); color: var(--accent); font-weight: 500; }
+.cap-wire { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line-2); font-weight: 500; }
+.cap-wire.on { background: var(--accent-tint); color: var(--accent); border-color: color-mix(in oklab, var(--accent) 30%, transparent); }
+.cap-wire:disabled { opacity: 0.5; cursor: wait; }
+.cap-wire:hover:not(:disabled) { background: var(--accent-tint); color: var(--accent); border-color: color-mix(in oklab, var(--accent) 30%, transparent); }
+.cap-tag-err { background: color-mix(in oklab, var(--down) 16%, transparent); color: var(--down); }
+.cap-foot { font-size: 10.5px; color: var(--mute); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* Option-chain OI bars artifact */
+.oichain-bars { padding: 8px 14px 14px; display: flex; flex-direction: column; gap: 1px; max-height: 480px; overflow-y: auto; }
+.oichain-row { display: grid; grid-template-columns: 36px 1fr 96px 1fr 36px; align-items: center; gap: 8px; min-height: 28px; font-size: 11px; }
+.oichain-row.atm { background: color-mix(in oklab, var(--accent, #DC4D2A) 18%, transparent); border-radius: 6px; }
+.oichain-head { font-size: 9.5px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-bottom: 6px; min-height: 18px; font-weight: 600; }
+.oichain-head .oichain-side { padding: 0; }
+.oichain-head .oichain-side > span { font-size: 9.5px; }
+.oichain-side { position: relative; display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.oichain-side.oichain-pe { justify-content: flex-end; padding-right: 4px; }
+.oichain-side.oichain-ce { justify-content: flex-start; padding-left: 4px; }
+.oichain-bar { height: 18px; border-radius: 3px; min-width: 1px; transition: width 0.2s ease-out; }
+.oichain-bar.ce { background: linear-gradient(90deg, color-mix(in oklab, var(--up) 70%, transparent), color-mix(in oklab, var(--up) 35%, transparent)); }
+.oichain-bar.pe { background: linear-gradient(270deg, color-mix(in oklab, var(--down) 70%, transparent), color-mix(in oklab, var(--down) 35%, transparent)); }
+.oichain-bar.wall { box-shadow: 0 0 0 1px var(--ink-3) inset; }
+.oichain-bar.ce.wall { background: color-mix(in oklab, var(--up) 78%, transparent); }
+.oichain-bar.pe.wall { background: color-mix(in oklab, var(--down) 78%, transparent); }
+.oichain-cell { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; min-width: 50px; }
+.oichain-cell.oichain-cell-right { align-items: flex-start; }
+.oichain-num { font-family: var(--font-mono); font-size: 11px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.oichain-px { font-family: var(--font-mono); font-size: 9.5px; color: var(--mute); white-space: nowrap; }
+.oichain-strike { text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.oichain-strike-num { display: inline-block; }
+.oichain-row.atm .oichain-strike-num { font-weight: 800; }
+.oichain-atm-tag { font-size: 8.5px; background: var(--ink); color: var(--paper); padding: 1px 5px; border-radius: 3px; letter-spacing: 0.06em; font-weight: 700; }
+.oichain-iv { text-align: center; font-family: var(--font-mono); font-size: 9.5px; color: var(--mute); }
+.oichain-row.atm .oichain-iv { color: var(--ink-3); }
+.oichain-legend { padding: 8px 14px 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10px; color: var(--mute); }
+.oichain-legend-pe { color: var(--down); font-size: 14px; line-height: 1; }
+.oichain-legend-ce { color: var(--up); font-size: 14px; line-height: 1; }
+.oichain-legend-spacer { display: inline-block; width: 8px; }
+.oichain-wall-mark { display: inline-block; width: 12px; height: 8px; border: 1px solid var(--ink-3); border-radius: 2px; vertical-align: middle; margin-right: 2px; }
+.oichain-wall-mark.ce { background: color-mix(in oklab, var(--up) 78%, transparent); }
+.oichain-wall-mark.pe { background: color-mix(in oklab, var(--down) 78%, transparent); }
+
+/* Stats strip + toolbar (toggle, walls key, Max Pain) */
+.oichain-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 6px; padding: 8px 14px 4px; }
+.oichain-stat { padding: 6px 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
+.oichain-stat-label { font-size: 9.5px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+.oichain-stat-value { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+.oichain-stat.up .oichain-stat-value { color: var(--up); }
+.oichain-stat.down .oichain-stat-value { color: var(--down); }
+
+.oichain-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 6px; flex-wrap: wrap; }
+.oichain-toggle { display: inline-flex; gap: 0; padding: 2px; background: var(--paper-2); border: 1px solid var(--line-2); border-radius: 8px; }
+.oichain-toggle button { padding: 4px 10px; font-size: 10.5px; font-weight: 500; color: var(--ink-3); border-radius: 6px; }
+.oichain-toggle button.on { background: var(--ink); color: var(--paper); }
+.oichain-flow { display: flex; gap: 12px; font-size: 10.5px; color: var(--mute); align-items: center; }
+.oichain-flow strong { font-family: var(--font-mono); font-weight: 600; margin-left: 4px; }
+.oichain-flow strong.up { color: var(--up); }
+.oichain-flow strong.down { color: var(--down); }
+.oichain-walls-key { display: flex; gap: 10px; font-size: 9.5px; color: var(--mute); align-items: center; }
+.oichain-walls-key span { display: inline-flex; align-items: center; gap: 4px; }
+.oichain-mp-mark { display: inline-block; width: 12px; height: 8px; background: color-mix(in oklab, var(--warn) 40%, transparent); border: 1px dashed var(--warn); border-radius: 2px; }
+
+/* Quick-read block — code-computed 5-pillar analytical summary */
+.oichain-read { padding: 10px 14px 4px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 4px 0 0; background: color-mix(in oklab, var(--paper-2) 60%, transparent); }
+.oichain-read-head { font-size: 9.5px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 2px; }
+.oichain-read-line { display: grid; grid-template-columns: 80px 1fr; gap: 10px; font-size: 12px; line-height: 1.45; align-items: baseline; }
+.oichain-read-label { font-weight: 600; color: var(--ink); font-size: 11px; }
+.oichain-read-text { color: var(--ink-2); }
+.oichain-read-line.up .oichain-read-label { color: var(--up); }
+.oichain-read-line.down .oichain-read-label { color: var(--down); }
+
+/* Max Pain row + tag */
+.oichain-row.maxpain { background: color-mix(in oklab, var(--warn) 10%, transparent); border-radius: 6px; }
+.oichain-mp-tag { font-size: 8.5px; background: var(--warn); color: var(--paper); padding: 1px 5px; border-radius: 3px; letter-spacing: 0.06em; font-weight: 700; }
+
+/* ΔOI mode — negative bar styling (positions unwound) */
+.oichain-bar.neg { background: repeating-linear-gradient(45deg, color-mix(in oklab, var(--down) 35%, transparent) 0, color-mix(in oklab, var(--down) 35%, transparent) 4px, transparent 4px, transparent 8px); border: 1px dashed color-mix(in oklab, var(--down) 50%, transparent); }
+.oichain-bar.ce.neg { background: repeating-linear-gradient(45deg, color-mix(in oklab, var(--down) 35%, transparent) 0, color-mix(in oklab, var(--down) 35%, transparent) 4px, transparent 4px, transparent 8px); }
+.oichain-num.down { color: var(--down); }
+
+/* Resize handle */
+.dock-resize {
+  position: absolute;
+  left: -2px; top: 0; bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+  background: transparent;
+  transition: background 0.15s;
+  z-index: 5;
+}
+.dock-resize:hover, .dock-resize.dragging { background: var(--accent); }
+
+/* Scrollbars */
+.chat-scroll::-webkit-scrollbar, .dock-body::-webkit-scrollbar, .rail-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.chat-scroll::-webkit-scrollbar-thumb, .dock-body::-webkit-scrollbar-thumb, .rail-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 99px; }
+.chat-scroll::-webkit-scrollbar-thumb:hover, .dock-body::-webkit-scrollbar-thumb:hover, .rail-scroll::-webkit-scrollbar-thumb:hover { background: var(--mute); }
+
+/* Utility */
+.fade-in { animation: fade 0.4s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stream-in { animation: stream 0.3s ease-out; }
+@keyframes stream { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Paper Trade Dashboard ===== */
+/* When dashboard renders directly inside .main (no composer), the main's
+   grid still puts the dashboard in row 1 (1fr) — make it fill that row. */
+.main > .pt-dash, .main > .sd-page {
+  grid-row: 1 / -1;
+}
+/* Premium dashboard surface (2026-07-15 redesign) — layered depth + a soft
+   emerald glow instead of a flat gray slab. Dark theme gets the landing-page
+   deep-space treatment the product is known for. */
+.pt-dash {
+  position: relative;
+  overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; min-height: 0;
+  /* BENTO (2026-08-03) — a bento layout reads as modular tiles on a CALM,
+     neutral ground. The emerald radial washes that used to sit here tinted
+     every tile edge and fought that read, so the ground is now flat. Dark
+     keeps its own treatment via the override below. */
+  background: var(--paper);
+}
+
+/* THE COLUMN OWNS THE VERTICAL RHYTHM (2026-09-29).
+   `.pt-dash` is a flex column with a gap, and almost every direct child ALSO
+   carried its own `marginBottom: 16` / `marginTop: 18`. Flex gap does not
+   collapse with margins, so the two added up and every boundary came out at
+   ~36px instead of the intended 14. That is the "gap between them" reported
+   three times — it was never one stray element, it was the whole column.
+
+   Neutralising the outer margin of direct children makes the gap the single
+   source of spacing, so a component cannot reintroduce the problem by setting
+   its own margin. Nested children keep their margins; only the top level is
+   governed here. */
+.pt-dash > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+[data-theme="dark"] .pt-dash {
+  background:
+    radial-gradient(1000px 640px at 85% -10%, rgba(18, 35, 77, 0.55) 0%, transparent 55%),
+    radial-gradient(820px 640px at -10% 110%, rgba(16, 27, 56, 0.50) 0%, transparent 55%),
+    radial-gradient(440px 320px at 72% 20%, rgba(16, 185, 129, 0.10), transparent 65%),
+    linear-gradient(165deg, #070b14 0%, #0a1020 55%, #070b14 100%);
+}
+.pt-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+/* Hot-streak badge — shows up next to "Win rate" when the user has
+   ≥3 consecutive winning closes today. Subtle glow + gentle pulse so
+   it draws the eye without feeling like a casino notification. */
+/* Mood ring — one-dot session-state indicator on the dashboard's top
+   action bar. Color comes from inline --mood-color custom property so
+   the CSS keeps the pulse animation independent of the state. */
+.mood-ring {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--mood-color) 8%, var(--paper));
+  border: 1px solid color-mix(in oklab, var(--mood-color) 30%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--mood-color);
+  cursor: help;
+}
+.mood-ring-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mood-color);
+  animation: mood-ring-pulse 1.8s ease-in-out infinite;
+  box-shadow: 0 0 0 0 var(--mood-color);
+}
+.mood-ring-label {
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+@keyframes mood-ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--mood-color) 40%, transparent); }
+  50%      { box-shadow: 0 0 0 5px color-mix(in oklab, var(--mood-color) 0%, transparent); }
+}
+
+.hot-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg,
+    color-mix(in oklab, #ff6b35 30%, var(--paper)) 0%,
+    color-mix(in oklab, #ff3e00 25%, var(--paper)) 100%);
+  color: #c4421a;
+  border: 1px solid color-mix(in oklab, #ff6b35 40%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+  animation: hot-streak-pulse 2s ease-in-out infinite;
+}
+@keyframes hot-streak-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, #ff6b35 25%, transparent); }
+  50%      { box-shadow: 0 0 0 4px color-mix(in oklab, #ff6b35 0%, transparent); }
+}
+
+/* Goal Journey hero — the prominent animated progress bar above the
+   stat tiles. Uses a soft card frame with a gradient fill that grows
+   smoothly when goal.current updates from the 15s poll. */
+.goal-hero {
+  padding: 16px 20px 14px;
+  background: linear-gradient(135deg,
+    color-mix(in oklab, var(--accent, #e35b2d) 6%, var(--card)) 0%,
+    var(--card) 60%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  /* overflow: visible so the sheen, milestone dots and labels never
+     get clipped by a tight container; the card sizes to its content. */
+}
+.goal-hero-bar {
+  position: relative;
+  height: 14px;
+  margin-bottom: 6px;
+  background: var(--paper-2);
+  border-radius: 99px;
+  /* Clip the gradient fill + sheen to the rounded track, but allow
+     milestone dots to overflow outside (they're 12px tall, the bar
+     is 14px — visible spill avoided by z-index + translate). */
+  overflow: hidden;
+}
+.goal-hero-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  min-width: 4px;   /* show a sliver even at 0.x% so the bar reads as "started" */
+  border-radius: 99px;
+  transition: width 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--accent, #e35b2d) 40%, transparent);
+}
+.goal-hero-fill::after {
+  /* Subtle moving sheen so the bar reads as "alive" while polling. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.30) 50%,
+    transparent 100%);
+  transform: translateX(-100%);
+  animation: goal-hero-sheen 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes goal-hero-sheen {
+  0%   { transform: translateX(-100%); }
+  60%  { transform: translateX(220%); }
+  100% { transform: translateX(220%); }
+}
+.goal-hero-tick {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--line);
+  transition: background 300ms ease, border-color 300ms ease;
+  z-index: 2;
+}
+.goal-hero-tick.hit {
+  background: var(--accent, #e35b2d);
+  border-color: var(--card);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent, #e35b2d) 25%, transparent);
+}
+.goal-hero-tick:hover {
+  /* Make the dot feel hoverable — small lift + softer ring. */
+  transform: translate(-50%, -50%) scale(1.4);
+  border-color: var(--accent, #e35b2d);
+  cursor: pointer;
+  z-index: 3;
+}
+
+/* Hover popover on each milestone dot. Hidden by default, slides up
+   and fades in on hover. Pointer-events:none so the tooltip itself
+   doesn't break the hover when the mouse drifts onto it. */
+.goal-hero-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  min-width: 130px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  font-family: var(--font-sans, system-ui);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  z-index: 10;
+}
+.goal-hero-tooltip::after {
+  /* Little downward-pointing tail */
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+.goal-hero-tick:hover .goal-hero-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.goal-hero-tooltip-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+.goal-hero-tooltip-target {
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+}
+.goal-hero-tooltip-diff {
+  font-size: 11px;
+  font-feature-settings: "tnum";
+  margin-top: 2px;
+}
+/* Premium glass KPI tile (2026-07-15 redesign) — depth + a top sheen + a soft
+   hover lift + a staggered entrance, so the headline numbers feel alive and
+   expensive instead of flat. Subtle by design; still institutional. */
+.pt-stat {
+  position: relative; overflow: hidden;
+  padding: 15px 17px; border-radius: 14px;
+  /* Flat fill, not a gradient — bento tiles are calm planes. var(--card) so this
+     is correct in BOTH themes; .pt-stat has no dark override. */
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, border-color .2s ease;
+  animation: pt-stat-in .5s cubic-bezier(.2, .8, .2, 1) both;
+  will-change: transform;
+}
+/* glass highlight along the top edge */
+.pt-stat::before {
+  content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  /* Accent glow removed (2026-08-03) — decoration that competed with the data
+     and put a green cast on every tile, which a bento grid cannot carry. */
+  display: none;
+}
+.pt-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px -6px rgba(16, 24, 40, 0.16);
+  border-color: color-mix(in oklab, var(--ink) 14%, var(--line));
+}
+/* staggered entrance so the row cascades in */
+.pt-stat:nth-child(1) { animation-delay: .02s; }
+.pt-stat:nth-child(2) { animation-delay: .07s; }
+.pt-stat:nth-child(3) { animation-delay: .12s; }
+.pt-stat:nth-child(4) { animation-delay: .17s; }
+.pt-stat:nth-child(5) { animation-delay: .22s; }
+@keyframes pt-stat-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Flash-on-tick — a P&L value flashes green up / red down as it moves, the way
+   a live trading terminal feels. Applied via the useFlash() hook. */
+@keyframes tick-up {
+  0% { background: color-mix(in oklab, var(--up, #16a34a) 26%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--up, #16a34a) 14%, transparent); }
+  100% { background: transparent; box-shadow: none; }
+}
+@keyframes tick-down {
+  0% { background: color-mix(in oklab, var(--down, #dc2626) 26%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--down, #dc2626) 14%, transparent); }
+  100% { background: transparent; box-shadow: none; }
+}
+.tick-up { animation: tick-up .72s ease-out; border-radius: 7px; margin: -1px -5px; padding: 1px 5px; }
+.tick-down { animation: tick-down .72s ease-out; border-radius: 7px; margin: -1px -5px; padding: 1px 5px; }
+/* Live pulse dot — shows the feed is alive. */
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--up, #16a34a); box-shadow: 0 0 0 0 color-mix(in oklab, var(--up, #16a34a) 60%, transparent); animation: live-pulse 1.8s ease-out infinite; }
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--up, #16a34a) 55%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+/* Win glow — a tile in profit gets a soft, slow emerald breathing glow. */
+.pt-stat.is-win { border-color: color-mix(in oklab, var(--up, #16a34a) 35%, var(--line)); }
+.pt-stat.is-win::after {
+  content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+  box-shadow: inset 0 0 22px -6px color-mix(in oklab, var(--up, #16a34a) 40%, transparent);
+  animation: win-breathe 3.2s ease-in-out infinite;
+}
+@keyframes win-breathe { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+.pt-stat.is-loss { border-color: color-mix(in oklab, var(--down, #dc2626) 28%, var(--line)); }
+/* Confetti particle flight — a celebratory burst that pops up-and-out then falls. */
+@keyframes confetti-fly {
+  0% { transform: translate(0, 0) scale(.5) rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--tx), calc(var(--ty) + 220px)) scale(1) rotate(var(--r)); opacity: 0; }
+}
+/* Animated position rows — a soft staggered cascade as the table renders. */
+.pt-section tbody tr { animation: row-in .42s cubic-bezier(.2,.8,.2,1) both; }
+.pt-section tbody tr:nth-child(1){animation-delay:.02s}
+.pt-section tbody tr:nth-child(2){animation-delay:.05s}
+.pt-section tbody tr:nth-child(3){animation-delay:.08s}
+.pt-section tbody tr:nth-child(4){animation-delay:.11s}
+.pt-section tbody tr:nth-child(5){animation-delay:.14s}
+.pt-section tbody tr:nth-child(6){animation-delay:.17s}
+.pt-section tbody tr:nth-child(n+7){animation-delay:.2s}
+@keyframes row-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tick-up, .tick-down, .live-dot, .pt-stat.is-win::after,
+  .pt-section tbody tr, [style*="confetti-fly"] { animation: none !important; }
+}
+.pt-stat .label { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3, var(--mute)); font-weight: 600; margin-bottom: 7px; }
+.pt-stat .value { font-family: var(--font-mono); font-size: 25px; font-weight: 700; font-feature-settings: "tnum"; letter-spacing: -0.02em; line-height: 1.05; }
+.pt-stat .delta { font-family: var(--font-mono); font-size: 12px; margin-top: 5px; font-feature-settings: "tnum"; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .pt-stat { animation: none; transition: none; }
+  .pt-stat:hover { transform: none; }
+}
+
+.pt-body { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+.pt-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pt-right { display: flex; flex-direction: column; gap: 16px; }
+
+/* Section cards — depth + hover lift, matching the KPI tiles.
+   Deliberately NOT glass (2026-08-03). Depth here comes from an opaque
+   gradient, a hairline border and a drop shadow, never from translucency. */
+/* Card surface — redesigned 2026-09-29 to the operator's chosen direction
+   ("modern SaaS dashboard"): larger radius, a soft top-lit gradient instead of
+   flat white, softer and deeper shadow, more internal air. The previous card
+   was a 14px rectangle with a hairline and a 1px shadow, which is what read as
+   "flat white-on-white". */
+.pt-section {
+  position: relative;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--shadow-float);
+  /* Only the shadow moves on hover. Translating the card shifts the table
+     under the cursor, which on a row you are about to click is worse than no
+     feedback at all. */
+  transition: box-shadow .14s ease;
+}
+.pt-section:hover { box-shadow: 7px 7px 0 var(--ink); }
+/* Dark section card — OPAQUE (2026-08-03). This was a glassmorphism panel:
+     background: linear-gradient(160deg, rgba(30,41,59,.55), rgba(15,23,42,.40));
+     backdrop-filter: blur(10px);
+   Three reasons it had to go, all specific to a live trading surface:
+
+   1. It broke the colour validation. --chart-up / --chart-down were re-stepped
+      for "the dark surface" at a measured CVD separation — a check that assumes
+      a KNOWN surface colour. A translucent panel makes the effective surface
+      whatever happens to sit behind it, so the verified separation stopped
+      holding wherever the backdrop varied. Opaque restores a deterministic
+      surface, which is the premise the palette was validated under.
+   2. backdrop-filter forces a GPU re-read of the backdrop on every repaint, and
+      this panel repaints ~1/s (Ticker animates digits, the feed pushes ticks).
+      The blur was being recomposited on precisely the elements that update most.
+   3. It creates a stacking context AND a containing block for descendants —
+      worth avoiding under a panel whose chart rendering has already been fragile.
+
+   Depth is preserved without translucency: an opaque top-lit gradient (mirroring
+   the light theme's structure), a brighter hairline border, an inset highlight
+   for the lit edge, and a real drop shadow. */
+[data-theme="dark"] .pt-section {
+  background: linear-gradient(158deg,
+              color-mix(in oklab, var(--card) 92%, var(--ink)) 0%, var(--card) 60%);
+  border-color: var(--line-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05),
+              0 1px 2px rgba(0, 0, 0, 0.40),
+              0 18px 40px -24px rgba(0, 0, 0, 0.75);
+}
+/* The head is divided from the body by a FULL-WEIGHT rule, not a hairline —
+   in this language a border is a structural element, not a whisper. */
+.pt-section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 13px 16px;
+  border-bottom: 2.5px solid var(--ink);
+}
+.pt-section-head h3 {
+  font-size: 13px; font-weight: 700; margin: 0;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+}
+.pt-section-body { padding: 0; }
+.pt-section table td, .pt-section table th { padding-top: 10px; padding-bottom: 10px; }
+.pt-section table th:first-child, .pt-section table td:first-child { padding-left: 16px; }
+.pt-section table th:last-child, .pt-section table td:last-child { padding-right: 16px; }
+.pt-section table th {
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px;
+  font-weight: 700; border-bottom: 2.5px solid var(--ink); color: var(--ink);
+}
+/* Row dividers are the ONE place a soft line survives — 2.5px between every
+   row would turn a ten-position table into a solid navy block. */
+.pt-section table td { border-bottom: 1px solid var(--line-2); }
+.pt-section tbody tr { line-height: 1.35; }
+
+/* ── Layout & hierarchy ────────────────────────────────────────────────────
+   THE PROBLEM THIS FIXES. Every panel on the dashboard was the same
+   `.pt-section` — same radius, same border, same shadow, same full width —
+   stacked in one column. With nothing ranked, the eye has to read all of it to
+   find anything, and re-theming such a page only ever changes its colour. The
+   operator's words: "you have changed the color only, no change in UI design".
+
+   So: give panels TIERS and let them share a row. A tier is a job, not a
+   decoration — primary is the thing you came to look at, quiet is context. */
+
+/* Two-up on wide screens, single column on laptops and phones. auto-fit +
+   minmax means no breakpoint list to maintain: panels pair up when there is
+   room for two and stack when there is not. */
+.pt-grid {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+}
+
+/* KPI strip — the headline numbers, above everything, chart-led layout's
+   anchor. Big figures first, detail below: the operator asked for "bigger
+   headline numbers, less dense". */
+.pt-kpis {
+  display: grid; gap: 14px; margin: 4px 0 2px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.pt-kpi {
+  position: relative;
+  padding: 15px 17px;
+  border-radius: 0;
+  border: 2.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+/* The FIRST tile is mustard — the headline number gets the accent, and only
+   it. Tinting all four would make the strip decorative and leave the eye with
+   nowhere to land. */
+.pt-kpis > .pt-kpi:first-child { background: var(--accent); }
+.pt-kpi .k {
+  display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px;
+}
+.pt-kpis > .pt-kpi:first-child .k { color: var(--ink); }
+/* P&L ON THE MUSTARD TILE. The ordinary --up/--down sit at only 3.8:1 against
+   #F2C23E — legible at 25px but nowhere near it for the sub-line. The headline
+   number must keep its green/red meaning, so the tile gets darker steps of the
+   same two hues rather than losing the colour.
+
+   Redefining the two variables ON the tile works because the components set
+   `color: var(--up)` inline, and a custom property resolves at the element
+   that uses it — so no component needs to know it is sitting on mustard. */
+.pt-kpis > .pt-kpi:first-child { --up: #0A4D35; --down: #8C1F2C; }
+.pt-kpi .v {
+  display: block; font-family: var(--font-mono);
+  font-size: 25px; font-weight: 600; line-height: 1.1;
+  font-feature-settings: "tnum"; letter-spacing: -0.02em; color: var(--ink);
+}
+.pt-kpi .sub { display: block; margin-top: 5px; font-size: 11px; color: var(--ink-3); }
+.pt-kpis > .pt-kpi:first-child .sub { color: var(--ink-2); }
+@media (max-width: 640px) {
+  .pt-kpi { padding: 12px 14px; }
+  .pt-kpi .v { font-size: 21px; }
+}
+/* A panel that should never share its row (wide charts, tables). */
+.pt-grid > .pt-span-2 { grid-column: 1 / -1; }
+
+/* PRIMARY — the anchor of a view. A solid MUSTARD head, which is the only
+   place the accent appears at full strength. Rank comes from the block of
+   colour and a deeper shadow, not from a bigger font. */
+.pt-section--primary { box-shadow: 7px 7px 0 var(--ink); }
+.pt-section--primary:hover { box-shadow: 9px 9px 0 var(--ink); }
+.pt-section--primary .pt-section-head {
+  background: var(--accent); color: var(--accent-ink);
+}
+.pt-section--primary .pt-section-head h3 { color: var(--accent-ink); }
+
+/* QUIET — supporting context. Keeps the outline (structure is not optional
+   here) but drops the shadow, so it sits flat on the ground while primary
+   floats above it. Deliberately NOT a smaller font: shrinking numbers on a
+   trading screen is how a figure gets misread. */
+.pt-section--quiet {
+  box-shadow: none;
+  background: var(--paper-2);
+}
+.pt-section--quiet:hover { box-shadow: 3px 3px 0 var(--ink); }
+
+/* Metric lockup — a big figure with its label, for chart captions. Tabular
+   numerals so a changing value does not reflow the row it sits in. */
+.pt-metric { display: flex; flex-direction: column; gap: 2px; }
+.pt-metric .k {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--mute);
+}
+.pt-metric .v {
+  font-family: var(--font-mono); font-size: 19px; font-weight: 600;
+  font-feature-settings: "tnum"; line-height: 1.15; color: var(--ink);
+}
+.pt-metric .v.sm { font-size: 15px; }
+
+/* PT Toggle */
+.pt-toggle { display: flex; gap: 2px; padding: 2px; background: var(--paper-2); border-radius: var(--radius-full); border: 1px solid var(--line); }
+.pt-toggle button { padding: 3px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.pt-toggle button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+/* PT Calendar heatmap */
+/* P&L calendar — redesigned 2026-07-03. The AMOUNT is the hero of every
+   cell (was 9px — unreadable); weekend/no-trade days recede so the five
+   trading columns carry the story. Week starts SATURDAY so the closed
+   weekend sits together at the left edge. */
+.pt-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 14px 18px 18px; }
+.pt-cal-day { font-size: 10px; color: var(--mute); text-align: center; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding-bottom: 6px; }
+.pt-cal-day.wkend { opacity: 0.45; }
+.pt-cal-cell {
+  min-height: 76px; border-radius: 10px; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 6px 4px;
+  font-family: var(--font-mono); font-feature-settings: "tnum";
+  cursor: default; position: relative;
+  border: 1px solid transparent;
+}
+.pt-cal-cell .d {
+  position: absolute; top: 5px; left: 8px;
+  font-size: 10px; font-weight: 600; color: var(--mute);
+}
+.pt-cal-cell .v { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.pt-cal-cell .wr { font-size: 10px; font-weight: 500; opacity: 0.75; line-height: 1.1; }
+.pt-cal-cell.pos {
+  background: color-mix(in oklab, var(--up) 12%, var(--card));
+  border-color: color-mix(in oklab, var(--up) 25%, transparent);
+}
+.pt-cal-cell.neg {
+  background: color-mix(in oklab, var(--down) 12%, var(--card));
+  border-color: color-mix(in oklab, var(--down) 25%, transparent);
+}
+.pt-cal-cell.pos .v, .pt-cal-cell.pos .wr { color: color-mix(in oklab, var(--up) 85%, var(--ink)); }
+.pt-cal-cell.neg .v, .pt-cal-cell.neg .wr { color: color-mix(in oklab, var(--down) 85%, var(--ink)); }
+/* Days with no trades (and weekends) — flat, quiet, out of the way. */
+.pt-cal-cell.zero { background: var(--paper-2); opacity: 0.55; min-height: 56px; }
+.pt-cal-cell.zero .v { color: var(--mute); font-size: 11px; font-weight: 500; }
+.pt-cal-cell.wkend { opacity: 0.35; }
+
+/* PT Strategy card */
+.pt-strat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; padding: 12px 16px; }
+.pt-strat-card {
+  padding: 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--card);
+  cursor: pointer; transition: 0.15s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pt-strat-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.pt-strat-card .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.pt-strat-card .name { font-weight: 500; font-size: 14px; flex: 1; }
+.pt-strat-card .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.pt-strat-card .metric .k { font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+.pt-strat-card .metric .v { font-family: var(--font-mono); font-size: 14px; font-weight: 500; margin-top: 1px; font-feature-settings: "tnum"; }
+.pt-strat-card .spark-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+
+/* PT News card */
+.pt-news-card {
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  cursor: pointer; transition: 0.15s;
+}
+.pt-news-card:last-child { border-bottom: 0; }
+.pt-news-card:hover { background: var(--paper-2); }
+.pt-news-card .title { font-size: 13px; font-weight: 500; line-height: 1.4; margin-bottom: 6px; }
+.pt-news-card .meta { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--mute); flex-wrap: wrap; }
+.pt-news-card .sent-badge {
+  font-size: 10px; padding: 1px 6px; border-radius: var(--radius-xs);
+  font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.pt-news-card .sent-badge.bullish { background: color-mix(in oklab, var(--up) 12%, transparent); color: var(--up); }
+.pt-news-card .sent-badge.bearish { background: color-mix(in oklab, var(--down) 12%, transparent); color: var(--down); }
+.pt-news-card .sent-badge.neutral { background: var(--paper-2); color: var(--mute); }
+.pt-news-card .stocks { display: flex; gap: 4px; }
+.pt-news-card .stock-chip { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--paper-2); font-weight: 500; }
+
+/* ===== Strategy Detail ===== */
+.sd-page { overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.sd-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); font-weight: 500; cursor: pointer; padding: 4px 0; align-self: flex-start; }
+.sd-back:hover { color: var(--ink); }
+.sd-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.sd-header .left { flex: 1; }
+.sd-header h2 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sd-header .desc { font-size: 13px; color: var(--ink-3); margin-top: 4px; line-height: 1.5; }
+.sd-header .tags { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+.sd-header .right { display: flex; gap: 8px; }
+
+.sd-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.sd-stat { background: var(--card); padding: 12px 14px; }
+.sd-stat .k { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); font-weight: 500; }
+.sd-stat .v { font-family: var(--font-mono); font-size: 18px; font-weight: 500; margin-top: 3px; font-feature-settings: "tnum"; }
+
+.sd-body { display: grid; grid-template-columns: 1fr 360px; gap: 16px; }
+.sd-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sd-right { display: flex; flex-direction: column; gap: 16px; }
+
+/* Forward test panel */
+.ft-panel { padding: 16px; }
+.ft-status { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ft-status .indicator { width: 8px; height: 8px; border-radius: 50%; }
+.ft-status .indicator.active { background: var(--up); box-shadow: 0 0 0 3px color-mix(in oklab, var(--up) 20%, transparent); }
+.ft-status .indicator.inactive { background: var(--mute); }
+.ft-controls { display: flex; gap: 8px; margin-bottom: 16px; }
+.ft-signal-log { display: flex; flex-direction: column; gap: 8px; }
+.ft-signal {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius-xs); background: var(--paper-2);
+  font-size: 12px; align-items: center;
+}
+.ft-signal .time { font-family: var(--font-mono); color: var(--mute); font-size: 11px; font-feature-settings: "tnum"; white-space: nowrap; }
+.ft-signal .sig { font-weight: 500; }
+.ft-signal .result { font-family: var(--font-mono); font-size: 11px; font-feature-settings: "tnum"; text-align: right; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .persona-grid { grid-template-columns: repeat(2, 1fr); }
+  .snap-grid { grid-template-columns: 1fr; }
+  .bt-stats { grid-template-columns: repeat(3, 1fr); }
+  .greeks { grid-template-columns: repeat(3, 1fr); }
+  .heat-grid { grid-template-columns: repeat(4, 1fr); }
+  .pt-stats { grid-template-columns: repeat(3, 1fr); }
+  .pt-body { grid-template-columns: 1fr; }
+  .sd-body { grid-template-columns: 1fr; }
+}
+
+/* ===== Phone (≤640px) =====
+   The dashboard was built desktop-first (added 2026-07-13 for Tailscale
+   phone access). Make it usable on a handset: declutter the 48px top bar,
+   drop stat cards to 2-up, and let wide tables scroll instead of crushing
+   8 columns into a 360px screen. */
+@media (max-width: 640px) {
+  /* Top bar can't hold brand + scrolling ticker + market clock + toggle +
+     avatar in 48px. Hide the two informational strips; keep the brand, the
+     PAPER/LIVE toggle, settings and account. */
+  .topbar { gap: 8px; padding: 0 10px; }
+  .ticker-tape, .market-clock { display: none; }
+
+  /* Content: tighter gutters. */
+  .pt-dash { padding: 12px 12px; gap: 14px; }
+  .pt-section-head { padding: 12px 14px; }
+
+  /* Stat cards: 2 across (was 3), tighter type so ₹ values still fit. */
+  .pt-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pt-stat { padding: 12px 13px; }
+  .pt-stat .value { font-size: 18px; }
+  .pt-stat .label { font-size: 10px; }
+  .pt-body { gap: 12px; }
+
+  /* Tables: scroll sideways within their card rather than crush. The card
+     clips; the table keeps a readable minimum width and drags horizontally. */
+  .pt-section-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pt-section-body .tbl { min-width: 560px; }
+  .tbl th, .tbl td { padding: 8px 10px; font-size: 12px; }
+
+  /* Calendar heatmap: shrink cells so all 7 columns fit. */
+  .pt-cal { gap: 4px; padding: 10px 10px 12px; }
+  .pt-cal-cell { min-height: 44px; }
+  .pt-cal-cell .v { font-size: 13px; }
+  .pt-cal-cell .wr { font-size: 9px; }
+  .pt-cal-cell.zero { min-height: 44px; }
+
+  /* Strategy cards: one per row. */
+  .pt-strat-grid { grid-template-columns: 1fr; padding: 10px 12px; }
+}
+
+/* Referral claim toast (#10) — fixed bottom-center, glass, auto-dismissable. */
+.ref-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 14px 12px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: color-mix(in oklab, var(--up) 12%, var(--paper));
+  border: 1px solid var(--up);
+  box-shadow: var(--shadow-modal);
+  cursor: pointer;
+  animation: ref-toast-in 0.28s ease;
+}
+@keyframes ref-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+.ref-toast-x {
+  background: none;
+  border: none;
+  color: var(--mute);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* Cockpit hero ambient glow (idea #6 aesthetic pass, 2026-07-24) — a slow
+   drifting emerald light behind the headline P&L number. Uses an INNER absolute
+   layer (.pt-cockpit-glow) rather than ::before + child z-index, which had
+   collapsed the hero body. Scoped strictly to .pt-cockpit (repo CSS is global —
+   see memory/css-global-class-collision). */
+.pt-cockpit-glow {
+  position: absolute; inset: -50% -12%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(closest-side, color-mix(in oklab, var(--accent, #059669) 18%, transparent), transparent 70%),
+    radial-gradient(closest-side, color-mix(in oklab, #14b8a6 12%, transparent), transparent 72%);
+  background-position: 20% 30%, 78% 60%;
+  background-repeat: no-repeat;
+  background-size: 55% 120%, 45% 120%;
+  opacity: 0.34;
+  animation: pt-cockpit-drift 16s ease-in-out infinite;
+}
+[data-theme="dark"] .pt-cockpit-glow { opacity: 0.3; }
+@keyframes pt-cockpit-drift {
+  0%, 100% { transform: translate(-6%, 0) scale(1); }
+  50%      { transform: translate(10%, 5%) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-cockpit-glow { animation: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   GLASSMORPHISM — REAL-TRADE PAGE ONLY (2026-08-03, user's choice)
+   ══════════════════════════════════════════════════════════════════════════
+   Scoped to [data-book="live"], so the paper book keeps the Bento treatment
+   and this is one attribute away from being reverted.
+
+   I argued against glass twice on contrast and repaint grounds; the user chose
+   it explicitly, so it is built properly rather than half-heartedly. The two
+   real risks are MITIGATED here rather than ignored:
+
+   1. CONTRAST. The demo used 55% panel opacity. That is fine behind a 38px hero
+      number and NOT fine behind 10.5px uppercase labels or a six-column
+      position table. Panels here sit at 82% — still visibly frosted against the
+      tinted ground, but opaque enough that text keeps a near-solid backdrop.
+      --up / --down / --chart-* are untouched: the validated CVD pair must not
+      move for a visual style.
+
+   2. REPAINT. backdrop-filter forces a GPU re-read of the backdrop, and these
+      panels repaint ~1/s (Ticker animates digits, the feed pushes ticks).
+      `contain: paint` on each panel stops a child repaint invalidating the
+      whole blurred region, which is what makes the cost bounded.
+
+   Falls back cleanly: without backdrop-filter support the @supports block never
+   applies and panels stay solid.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Tinted ground — glass needs something behind it to refract, otherwise it is
+   just a grey box with a blur nobody can see. */
+.pt-dash[data-book="live"] {
+  background:
+    radial-gradient(760px 420px at 10% -8%, color-mix(in oklab, #6aa8ff 26%, transparent), transparent 62%),
+    radial-gradient(660px 440px at 94% 108%, color-mix(in oklab, #ff8ec6 20%, transparent), transparent 62%),
+    radial-gradient(520px 380px at 72% 12%, color-mix(in oklab, #46d6ab 18%, transparent), transparent 66%),
+    linear-gradient(160deg, #eef3fb 0%, #f6f0fa 100%);
+}
+
+.pt-dash[data-book="live"] .pt-section,
+.pt-dash[data-book="live"] .pt-stat {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.70);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 32px -12px rgba(31, 38, 135, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  /* Bounded repaint cost — see note 2 above. */
+  contain: paint;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pt-dash[data-book="live"] .pt-section,
+  .pt-dash[data-book="live"] .pt-stat {
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
+/* Section header sits on the frost, not on a second surface. */
+.pt-dash[data-book="live"] .pt-section-head {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Table rules go translucent-white so they read as etched glass rather than
+   grey lines floating on it. */
+.pt-dash[data-book="live"] .tbl th { border-bottom-color: rgba(255, 255, 255, 0.60); }
+.pt-dash[data-book="live"] .tbl td { border-bottom-color: rgba(255, 255, 255, 0.42); }
+
+/* Hover lift, tuned to the glass rather than the Bento shadow. */
+.pt-dash[data-book="live"] .pt-section:hover {
+  box-shadow:
+    0 14px 40px -14px rgba(31, 38, 135, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* Legibility guards. On frosted glass the muted greys lose their footing, so
+   secondary text is darkened here — the ONE place this style is allowed to
+   touch colour, and it moves toward MORE contrast, never less. */
+.pt-dash[data-book="live"] .pt-section .lbl,
+.pt-dash[data-book="live"] .pt-stat .lbl { color: #4A5568; }
+.pt-dash[data-book="live"] .meta { color: #55607A; }
+
+/* Motion off for anyone who asked for it. */
+@media (prefers-reduced-motion: reduce) {
+  .pt-dash[data-book="live"] .pt-section { transition: none; }
+}

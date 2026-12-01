@@ -1,0 +1,8 @@
+# Gitleaks config used by CI. Default rules, plus one allowance: the project's own
+# secret-scanner tests, whose fixtures are made-up values with the shape of real keys.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic fixtures for ops/scan_secrets.py tests"
+paths = ['''ops/tests/test_scan_secrets\.py''']

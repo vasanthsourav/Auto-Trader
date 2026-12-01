@@ -1,0 +1,218 @@
+/* Help / Support Center — scoped under .help-view so it can't collide with
+   global styles (the .legal overlay bug lesson). */
+
+.help-view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: #f7f9fc;
+  color: #0f172a;
+  font-size: 14px;
+  z-index: 50;
+}
+
+.help-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+.help-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+}
+.help-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #059669;
+  color: #fff;
+  font-weight: 800;
+}
+.help-brand-sub { color: #64748b; font-weight: 500; }
+.help-close {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+.help-close:hover { background: #f1f5f9; }
+
+.help-hero {
+  padding: 40px 20px 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #ecfdf5 0%, #f7f9fc 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+.help-hero h1 { margin: 0 0 18px; font-size: 26px; font-weight: 800; }
+.help-search {
+  width: min(560px, 92%);
+  padding: 13px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.help-search:focus { outline: 2px solid #059669; border-color: #059669; }
+
+.help-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 26px 20px;
+}
+@media (max-width: 720px) {
+  .help-body { grid-template-columns: 1fr; }
+  .help-nav { flex-direction: row !important; overflow-x: auto; }
+}
+
+.help-nav { display: flex; flex-direction: column; gap: 6px; }
+.help-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.help-nav-btn:hover { background: #eef2f7; }
+.help-nav-btn.active { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+.help-nav-ic { font-size: 16px; }
+
+.help-articles h2, .help-results-h { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
+
+.help-article {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.help-article.open { border-color: #a7f3d0; box-shadow: 0 2px 10px rgba(5, 150, 105, 0.08); }
+.help-article-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.help-article-t { grid-column: 1; font-weight: 700; font-size: 15px; }
+.help-article-cat {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.help-article-sum { grid-column: 1; color: #64748b; font-size: 13px; }
+.help-chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 22px;
+  color: #94a3b8;
+  line-height: 1;
+}
+
+.help-steps { margin: 0; padding: 4px 20px 18px 40px; }
+.help-steps li { margin: 12px 0; }
+.help-step-t { font-weight: 600; }
+.help-step-d { color: #475569; margin-top: 2px; }
+
+.help-shot { margin: 10px 0 4px; }
+.help-shot img {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  display: block;
+}
+.help-shot-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  text-align: center;
+}
+.help-shot-ic { font-size: 24px; }
+.help-shot-cap { font-weight: 600; color: #64748b; }
+.help-shot-ph code { font-size: 11px; color: #94a3b8; }
+
+.help-faq {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 20px 30px;
+}
+.help-faq h2 { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+.help-faq-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.help-faq-item summary { font-weight: 600; cursor: pointer; }
+.help-faq-item p { margin: 10px 0 2px; color: #475569; }
+
+.help-empty { color: #64748b; padding: 12px 0; }
+
+.help-contact {
+  max-width: 960px;
+  margin: 0 auto 40px;
+  padding: 26px 20px;
+  text-align: center;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+}
+.help-contact h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: #065f46; }
+.help-contact p { margin: 0 0 16px; color: #047857; }
+.help-contact-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.help-contact-btn {
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+.help-contact-btn.wa { background: #25D366; }
+.help-contact-btn.em { background: #0EA5E9; }
+.help-contact-btn.tg { background: #229ED9; }
+.help-contact-btn:hover { filter: brightness(0.95); }

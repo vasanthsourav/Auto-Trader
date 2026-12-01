@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+// arya quote service — the in-memory replacement for point SQL reads (unary) and Redis poll
+// loops (server-streaming). One canonical Quote message projects the engine's live state.
+package arya.v1;
+
+enum Exchange {
+  EXCHANGE_UNSPECIFIED = 0;
+  NSE = 1;
+  BSE = 2;
+  NFO = 3;
+  BFO = 4;
+  CDS = 5;
+  MFO = 6;
+  INDEX = 7;
+}
+
+enum OptionType {
+  OPTION_TYPE_UNSPECIFIED = 0;
+  CE = 1;
+  PE = 2;
+}
+
+enum UpdateKind {
+  UPDATE_KIND_UNSPECIFIED = 0;
+  UPSERT = 1;
+  REMOVE = 2;
+}
+
+message PriceLevel {
+  double price = 1;
+  int64 qty = 2;
+  int32 orders = 3;
+  double yield = 4;
+}
+
+// Fixed five-deep book; best level first.
+message MarketDepth {
+  repeated PriceLevel bids = 1;
+  repeated PriceLevel asks = 2;
+}
+
+// A full quote projection. Greeks/IV/OI are populated for derivatives, zero otherwise.
+message Quote {
+  string symbol = 1;
+  Exchange exchange = 2;
+  int32 i_token = 3;
+  string name = 4;
+
+  double open = 5;
+  double high = 6;
+  double low = 7;
+  double last = 8;
+  double close = 9;
+  double prev_close = 10;
+
+  MarketDepth depth = 11;
+
+  int64 total_volume = 12;
+  int64 last_traded_volume = 13;
+  double total_trade_value = 14;
+  double avg_price = 15;
+  int64 total_buy_qty = 16;
+  int64 total_sell_qty = 17;
+
+  double year_high = 18;
+  double year_low = 19;
+  double change = 20;
+  double change_percent = 21;
+
+  int64 open_interest = 22;
+  int64 prev_open_interest = 23;
+  double oi_change = 24;
+
+  double iv = 25;
+  double delta = 26;
+  double gamma = 27;
+  double theta = 28;
+  double vega = 29;
+  double ivr = 30;
+  double ivp = 31;
+
+  int32 last_traded_time = 32; // epoch seconds
+  bool pre_open = 33;
+  bool pre_open_ended = 34;
+  bool market_open = 35;
+
+  // Derivatives reference data (absent for cash/index).
+  optional double strike = 36;
+  optional int64 expiry = 37; // epoch seconds
+  optional OptionType option_type = 38;
+  optional string underlying = 39;
+
+  // Contract reference data from the symbol master (the legacy `lotSiz` / `ts`).
+  optional int64 lot_size = 41;
+  optional double tick_size = 42;
+
+  // Generic static reference attributes loaded once from the symbol master (ISIN, trading symbol,
+  // series, sector, margins, …). Schema-agnostic: arya assigns no meaning to the keys, so new master
+  // columns surface here automatically with no proto change. Keys are the master column names.
+  map<string, string> attrs = 40;
+}
+
+// ---- unary ----
+
+message GetQuoteRequest { string symbol = 1; }
+message GetQuotesRequest { repeated string symbols = 1; }
+message QuoteList { repeated Quote quotes = 1; }
+
+message GetOptionChainRequest {
+  string underlying = 1;
+  int64 expiry = 2; // epoch seconds
+}
+message ChainRow {
+  double strike = 1;
+  optional Quote ce = 2;
+  optional Quote pe = 3;
+}
+message OptionChain {
+  string underlying = 1;
+  int64 expiry = 2;
+  repeated ChainRow rows = 3;
+}
+
+// Future chain — every futures contract for an underlying, ordered near→far by expiry.
+// `exchange` scopes the segment (NFO/CDS/MFO…); leave UNSPECIFIED to get the segment with the most
+// contracts (the index/stock futures), so a same-named contract in another segment doesn't pollute it.
+message GetFutureChainRequest {
+  string underlying = 1;
+  Exchange exchange = 2;
+}
+message FutureChain {
+  string underlying = 1;
+  Exchange exchange = 2;
+  repeated Quote futures = 3; // ascending by expiry (near month first)
+}
+
+// Associated symbols — the same security on other exchanges (matched by ISIN); the legacy asstSym.
+message GetAssociatedSymbolsRequest { string symbol = 1; }
+message AssociatedSymbol {
+  string symbol = 1;
+  string short_name = 2;
+  string trading_symbol = 3;
+  Exchange exchange = 4;
+}
+message AssociatedSymbols {
+  string symbol = 1;            // the queried symbol
+  repeated AssociatedSymbol associated = 2;
+}
+
+// Related stocks — sector peers of a symbol (the master's SECTOR), excluding the symbol itself.
+message GetRelatedStocksRequest { string symbol = 1; }
+
+message GetNamedListRequest { string list = 1; }
+
+// ---- streaming ----
+
+message SubscribeRequest { repeated string symbols = 1; }
+message QuoteUpdate {
+  UpdateKind kind = 1;
+  Quote quote = 2; // for REMOVE, only `symbol` is meaningful
+}
+
+service QuoteService {
+  // Unary — replace point SQL/Redis GETs.
+  rpc GetQuote(GetQuoteRequest) returns (Quote);
+  rpc GetQuotes(GetQuotesRequest) returns (QuoteList);
+  rpc GetOptionChain(GetOptionChainRequest) returns (OptionChain);
+  rpc GetFutureChain(GetFutureChainRequest) returns (FutureChain);
+  rpc GetAssociatedSymbols(GetAssociatedSymbolsRequest) returns (AssociatedSymbols);
+  rpc GetRelatedStocks(GetRelatedStocksRequest) returns (QuoteList);
+  rpc GetNamedList(GetNamedListRequest) returns (QuoteList);
+
+  // Server-streaming — replace Redis poll loops. The first frame per symbol is its current
+  // snapshot, then live updates; slow consumers coalesce to the latest (intermediate ticks drop).
+  rpc StreamQuotes(SubscribeRequest) returns (stream QuoteUpdate);
+  rpc StreamList(GetNamedListRequest) returns (stream QuoteUpdate);
+}

@@ -1,0 +1,16 @@
+# Local development: `npm run dev` proxies /itb/* to a backend on 127.0.0.1:3032.
+# forwards /itb/* to the backend. No broker endpoint is called from the browser.
+env: dev
+api:
+  openclawUrl: ""
+  streamingUrl: ""
+  chartwsUrl: ""
+  itbUrl: http://127.0.0.1:3032
+graphql:
+  login: ""
+  account: ""
+  portfolio: ""
+  order: ""
+  watchlist: ""
+  quote: ""
+  search: ""

@@ -1,0 +1,68 @@
+# ── Project-specific (india-trade-brain-backend, Python) ────────────────
+
+# Real env files (SECRETS only — config lives in config/*.yaml).
+.env
+.env.local
+.env.dev
+.env.beta
+.env.prod
+.env.*.local
+
+# Python virtual environment + caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Runtime state — DB is the durable store; bulletins/ would be a session
+# cache here too if we keep that pattern. For now don't commit.
+bulletins/
+logs/
+screenshots/
+
+# Schema migrations live in the DBA's workflow; not shipped in the
+# application repo (per directive 2026-05-08). Local dev still keeps
+# them on disk for `mysql < sql_files/*.sql` bootstrap.
+sql_files/
+
+# TLS / secrets / backups
+*.pem
+*.key
+*.bak*
+
+# Test artefacts / coverage
+coverage/
+.coverage
+htmlcov/
+
+# ── Generic defaults (from Bitbucket initial template) ───────────────────
+node_modules/
+*.class
+*.jar
+target/
+*.log
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+*.app
+*.exe
+*.war
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
+TEST*.xml

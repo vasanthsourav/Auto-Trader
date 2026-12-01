@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wake-guard timer (2026-07-14). Runs ops/wake-check.sh at 09:05 IST on weekdays
+  (10 min after the pmset auto-wake at 08:55), to confirm the stack is up, ping
+  the external dead-man's-switch, and send the WhatsApp heartbeat.
+
+  Install (your terminal):
+    chmod +x ops/wake-check.sh
+    cp ops/com.greenbook.wakecheck.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.greenbook.wakecheck.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.greenbook.wakecheck</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/path/to/green-book/ops/wake-check.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>5</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>5</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>5</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>5</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>5</integer></dict>
+  </array>
+  <key>StandardErrorPath</key>
+  <string>/tmp/greenbook-wakecheck.log</string>
+</dict>
+</plist>

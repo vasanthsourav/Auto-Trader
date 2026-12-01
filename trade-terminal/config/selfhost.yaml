@@ -1,0 +1,16 @@
+# Self-hosted tier (docker-compose). The browser talks only to this site; nginx
+# forwards /itb/* to the backend. No broker endpoint is called from the browser.
+env: selfhost
+api:
+  openclawUrl: ""
+  streamingUrl: ""
+  chartwsUrl: ""
+  itbUrl: http://backend:3032
+graphql:
+  login: ""
+  account: ""
+  portfolio: ""
+  order: ""
+  watchlist: ""
+  quote: ""
+  search: ""

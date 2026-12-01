@@ -1,0 +1,59 @@
+# Self-hosted profile (docker-compose). Secrets never live here — they come from
+# the settings file / environment: DB_PASSWORD, SESSION_SECRET, DB_ENCRYPTION_KEY.
+app_profile: selfhost
+
+server:
+  host: "0.0.0.0"          # inside the container; compose publishes it on 127.0.0.1 only
+  port: 3032
+  debug: false
+  log_level: info
+
+database:
+  host: "mysql"            # the compose service name
+  port: 3306
+  database: india_trade_brain
+  user: greenbook
+  password: ""             # set DB_PASSWORD
+
+cors:
+  enabled: true
+  origins:
+    - "http://127.0.0.1:8080"
+    - "http://localhost:8080"
+  allow_credentials: true
+  allow_methods: ["*"]
+  allow_headers: ["*"]
+
+llm:
+  # Bring your own key: any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter,
+  # Together, a local Ollama at http://host.docker.internal:11434/v1) or
+  # https://api.anthropic.com/v1 (auto-detected). Set LLM_GATEWAY_URL,
+  # LLM_GATEWAY_KEY and LLM_MODEL in the settings file, or per user in the app.
+  gateway_url: "https://api.openai.com/v1"
+  default_model: "gpt-4o-mini"
+  daily_budget_inr: 100
+  daily_summary: false
+
+trading:
+  dry_run: true
+  starting_corpus: 100000
+  max_trades_per_day: 20
+  max_concurrent_positions: 0
+  risk_per_trade_pct: 35
+  sl_pct: 30
+  target_pct: 50
+  max_vix: 22
+  min_dte: 0
+  bounce_drop_pct: 1.5
+  bounce_rally_pct: 1.5
+  paper_slippage_pct: 0.5
+  max_consec_losses: 6
+  day_peak_arm_inr: 10000
+  day_peak_drop_pct: 40
+  day_peak_drop_abs_inr: 15000
+
+arya:
+  enabled: false           # Samco Trade API only
+
+log:
+  dir: "./logs"

@@ -1,0 +1,274 @@
+:root {
+  /* Approved identity 2026-08-11 (mock a48fa1ed): green-biased neutrals — the
+     old --text #6b6375 was PURPLE-grey and washed the whole app lavender. */
+  --text: #5C6B61;
+  --text-h: #1C2620;
+  --bg: #EEF1F5;
+  --border: #E2E8E2;
+  --code-bg: #EFF3EF;
+  --accent: #F2C23E;
+  --accent-bg: rgba(30, 122, 78, 0.10);
+  --accent-border: rgba(30, 122, 78, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Green Book design tokens (2026-07-31).
+
+   The dashboard references ~20 custom properties — --mute alone appears 332
+   times, then --down 145, --up 122, --ink 115, --line 108 — and NONE of them
+   were ever defined. An undefined var() makes the whole declaration invalid at
+   computed-value time, so text silently inherited and backgrounds went
+   transparent. That is the "theme variables resolved to invisible values" bug
+   noted in LiveSignalQueue, and the reason a dozen components gave up and
+   hardcoded hex.
+
+   Defining them here fixes ~1,100 references at once. Neutrals carry a green
+   bias so they read as chosen rather than inherited grey, matching the palette
+   the components had settled on by hand.
+
+   Semantic colour (--up / --down / --warn) is deliberately separate from
+   --accent: a falling position must not change hue if the brand colour does.
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --ink:    #131B33;   /* primary text            */
+  --ink-1:  #0B1226;
+  --ink-2:  #39435F;
+  --ink-3:  #5E6780;
+  --mute:   #6C7593;   /* secondary text          */
+
+  --paper:   #EDE9DF;  /* app ground              */
+  --paper-2: #E4DFD2;
+  --paper-3: #DAD4C4;  /* recessed wells, tracks  */
+  --card:    #FBF9F3;
+
+  --line:   #131B33;   /* borders                 */
+  --line-2: #DAD4C4;   /* hairlines, row rules    */
+
+  /* Brand accent DEEPENED (approved 2026-08-11): #0e9f6e read minty next to
+     money-green; #1E7A4E is the book's own green and never confused with P&L */
+  --accent:      #F2C23E;
+  --accent-tint: #FBEFCB;
+  --accent-text: #7A5A0C;
+
+  --up:   #136B4A;     /* semantic, not brand     */
+  --down: #B32B3C;
+  --warn: #8A6410;
+
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+
+  --elev-1: 3px 3px 0 #131B33;
+  --elev-2: 5px 5px 0 #131B33;
+
+  /* CHART MARKS — separate from --up/--down on purpose (2026-07-31).
+     Text and marks have different jobs: --up/--down are tuned for legible ink,
+     these are tuned for fills sitting on the chart surface. Both pairs were run
+     through the palette validator rather than eyeballed. The positive pole is
+     shifted toward teal because plain green/red collapses under deuteranopia —
+     measured ΔE 8.0, and only 5.7 at the darker steps dark mode needs. Teal
+     lifts it to 10.0 (light) / 11.5 (dark), comfortably over the ≥8 target.
+     Meaning never rests on hue alone regardless: bars sit above or below a zero
+     baseline and carry a signed value. */
+  --chart-up:   #12715C;
+  --chart-down: #A8323F;
+  --chart-grid: #DAD4C4;
+  --chart-zero: #131B33;
+
+  --paper-1: #FBF9F3;
+  --chip:    #E4DFD2;
+  --info:    #24457E;
+  --accent-ink: #131B33;          /* text ON an accent fill */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-full: 999px;
+  --shadow-float: 5px 5px 0 #131B33;
+  --shadow-modal: 8px 8px 0 #131B33;
+}
+
+/* One dark palette, applied from either signal. Tokens only — components are
+   styled through them and never inside a media query, so the viewer's toggle
+   and the OS preference can't disagree. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #0c1512;
+    --border: #24352d;
+    --code-bg: #16241e;
+    --accent-bg: rgba(62, 201, 143, 0.15);
+    --accent-border: rgba(62, 201, 143, 0.5);
+    --social-bg: rgba(28, 43, 36, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.5) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
+
+    --ink:    #EDE9DF;
+    --ink-1:  #DCD6C6;
+    --ink-2:  #C3BDAC;
+    --ink-3:  #9A947F;
+    --mute:   #8B8674;
+
+    --paper:   #0B1226;
+    --paper-2: #131B33;
+    --paper-3: #1B2444;
+    --card:    #141D38;
+
+    --line:   #EDE9DF;
+    --line-2: #2C3757;
+
+    --accent:      #F2C23E;
+    --accent-tint: rgba(242, 194, 62, 0.16);
+    --accent-text: #F2C23E;
+
+    --up:   #4ADE80;
+    --down: #FF6B7D;
+    --warn: #E0B44A;
+
+    --elev-1: 3px 3px 0 rgba(237,233,223,0.85);
+    --elev-2: 5px 5px 0 rgba(237,233,223,0.85);
+
+    /* Re-stepped for the dark band (L 0.48-0.67) and the dark card surface —
+       a naive flip of the light values failed both the band and CVD. */
+    --chart-up:   #0d968f;
+    --chart-down: #cc5844;
+    --chart-grid: #1c2b24;
+    --chart-zero: #2b3f36;
+
+    --paper-1: #0f1a15;
+    --chip:    #16241e;
+    --info:    #6aa9e0;
+    --accent-ink: #06231a;
+    --shadow-float: 0 8px 20px -12px rgba(0, 0, 0, .65);
+    --shadow-modal: 0 28px 60px -28px rgba(0, 0, 0, .8);
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+/* The header toggle stamps data-theme on <html>. Without these selectors the
+   button wrote an attribute no stylesheet read — it looked broken because it
+   did nothing. These must win over the media query in BOTH directions. */
+:root[data-theme="dark"] {
+  --text: #9ca3af; --text-h: #f3f4f6; --bg: #0c1512; --border: #24352d;
+  --code-bg: #16241e;
+  --accent-bg: rgba(62,201,143,.15); --accent-border: rgba(62,201,143,.5);
+  --social-bg: rgba(28,43,36,.5);
+  --shadow: rgba(0,0,0,.5) 0 10px 15px -3px, rgba(0,0,0,.3) 0 4px 6px -2px;
+  --ink:#e8f1ec; --ink-1:#d3e0d9; --ink-2:#b3c6bc; --ink-3:#9ab0a4; --mute:#8ba295;
+  --paper:#0c1512; --paper-2:#111d18; --paper-3:#16241e; --card:#121e19;
+  --line:#24352d; --line-2:#1c2b24;
+  --accent:#3ec98f; --accent-tint:rgba(62,201,143,.12);
+  --up:#3ec98f; --down:#e4705f; --warn:#d5a244;
+  --elev-1: 0 1px 2px rgba(0,0,0,.4);
+  --elev-2: 0 12px 30px -18px rgba(0,0,0,.75);
+  --paper-1:#0f1a15; --chip:#16241e; --info:#6aa9e0; --accent-ink:#06231a;
+  --chart-up:#0d968f; --chart-down:#cc5844; --chart-grid:#1c2b24; --chart-zero:#2b3f36;
+  --shadow-float: 0 8px 20px -12px rgba(0,0,0,.65);
+  --shadow-modal: 0 28px 60px -28px rgba(0,0,0,.8);
+}
+:root[data-theme="light"] {
+  /* Approved identity 2026-08-11 — this block WINS once the header toggle
+     stamps data-theme, so it must carry the same palette as the base :root.
+     (It didn't, which is why two rounds of token edits appeared to do nothing.) */
+  --text:#5C6B61; --text-h:#1C2620; --bg:#F4F7F4; --border:#E2E8E2;
+  --code-bg:#EFF3EF;
+  --accent-bg: rgba(30,122,78,.10); --accent-border: rgba(30,122,78,.5);
+  --social-bg: rgba(238,243,238,.5);
+  --shadow: rgba(28,38,32,.08) 0 10px 15px -3px, rgba(28,38,32,.04) 0 4px 6px -2px;
+  --ink:#1C2620; --ink-1:#24332B; --ink-2:#3E4F45; --ink-3:#5C6B61; --mute:#6B7A70;
+  --paper:#F4F7F4; --paper-2:#ffffff; --paper-3:#EEF3EE; --card:#ffffff;
+  --line:#E2E8E2; --line-2:#ECF1EC;
+  --accent:#1E7A4E; --accent-tint:rgba(30,122,78,.10);
+  --up:#118A4E; --down:#CC4437; --warn:#A8730E;
+  --elev-1: 0 1px 2px rgba(16,36,28,.05);
+  --elev-2: 0 12px 30px -18px rgba(16,36,28,.22);
+  --paper-1:#FAFCFA; --chip:#EDF1ED; --info:#2b6cb0; --accent-ink:#ffffff;
+  --chart-up:#0b8f80; --chart-down:#be4238; --chart-grid:#e9efec; --chart-zero:#c9d8d0;
+  --shadow-float: 0 8px 20px -12px rgba(16,36,28,.30);
+  --shadow-modal: 0 28px 60px -28px rgba(16,36,28,.40);
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}

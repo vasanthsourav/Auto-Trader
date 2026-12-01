@@ -1,0 +1,58 @@
+# ── india-trade-brain-backend (Python) — local dev orchestration ────────
+# `docker compose up -d` brings up MySQL + the backend in one command.
+
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: itb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-changeme}
+      MYSQL_DATABASE:      ${DB_NAME:-india_trade_brain}
+      MYSQL_USER:          ${DB_USER:-itb}
+      MYSQL_PASSWORD:      ${DB_PASSWORD:-changeme}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Auto-apply schema on first boot — sql_files/ matches the sample's
+      # numbered-migrations pattern.
+      - ./sql_files:/docker-entrypoint-initdb.d:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD:-changeme}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: itb-backend:local
+    container_name: itb-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3031:3031"
+    environment:
+      APP_PROFILE:           ${APP_PROFILE:-dev}
+      DB_HOST:               mysql
+      DB_PORT:               3306
+      DB_USER:               ${DB_USER:-itb}
+      DB_PASSWORD:           ${DB_PASSWORD:-changeme}
+      DB_NAME:               ${DB_NAME:-india_trade_brain}
+      DB_ENCRYPTION_KEY:     ${DB_ENCRYPTION_KEY}
+      SESSION_SECRET:        ${SESSION_SECRET}
+      LLM_GATEWAY_KEY:       ${LLM_GATEWAY_KEY}
+      CORS_ORIGINS:          ${CORS_ORIGINS:-}
+    volumes:
+      - itb_logs:/app/logs
+
+volumes:
+  mysql_data:
+  itb_logs:

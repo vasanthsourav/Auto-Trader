@@ -1,0 +1,69 @@
+/* Legal pages — Terms / Privacy / Risk. Clean, readable, on-brand emerald.
+   IMPORTANT: root class is `.legal-view`, NOT `.legal` — a bare `.legal`
+   collided with the Login footer's <div class="legal"> and, being a global
+   fixed/inset-0 rule, painted a full-screen overlay over the sign-in page. */
+.legal-view {
+  position: fixed; inset: 0; overflow-y: auto;
+  background: #F6F8FC; color: #0F172A;
+  font-size: 15px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.legal-nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 40px;
+  background: rgba(7, 11, 20, 0.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.08); color: #F6F8FC;
+}
+.legal-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 16px; color: #F6F8FC;
+  background: none; border: none; cursor: pointer;
+}
+.legal-mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  font-weight: 800; font-size: 15px; color: #fff;
+  background: linear-gradient(145deg, #10B981, #059669 55%, #0D9488 130%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px -4px rgba(16,185,129,0.6);
+}
+.legal-tabs { display: flex; gap: 6px; margin-left: 8px; }
+.legal-tab {
+  padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.6); text-decoration: none; transition: 0.15s;
+}
+.legal-tab:hover { color: #fff; background: rgba(255,255,255,0.06); }
+.legal-tab.active { color: #fff; background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.4); }
+.legal-close {
+  margin-left: auto; padding: 7px 16px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.25); background: transparent;
+  color: #fff; font-size: 13px; font-weight: 600;
+}
+.legal-close:hover { background: rgba(255,255,255,0.1); }
+
+.legal-doc { max-width: 780px; margin: 0 auto; padding: 48px 40px 96px; }
+.legal-doc h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
+.legal-updated { font-size: 13px; color: #64748B; margin-bottom: 22px; }
+.legal-intro {
+  font-size: 16px; color: #334155;
+  padding: 16px 20px; border-radius: 12px;
+  background: #ECFDF5; border: 1px solid #A7F3D0; margin-bottom: 30px;
+}
+.legal-doc section { margin-bottom: 26px; }
+.legal-doc h2 {
+  font-size: 17px; font-weight: 700; margin: 0 0 8px; color: #0F172A;
+  padding-top: 6px; border-top: 1px solid #E2E8F0;
+}
+.legal-doc h2:first-of-type { border-top: none; }
+.legal-doc p { margin: 0 0 10px; color: #334155; }
+.legal-foot {
+  margin-top: 40px; padding: 16px 20px; border-radius: 12px;
+  background: #F1F5F9; border: 1px solid #E2E8F0;
+  font-size: 12.5px; color: #64748B; line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .legal-nav { padding: 12px 18px; gap: 12px; flex-wrap: wrap; }
+  .legal-tabs { order: 3; width: 100%; }
+  .legal-doc { padding: 32px 20px 72px; }
+  .legal-doc h1 { font-size: 27px; }
+}

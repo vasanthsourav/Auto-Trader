@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Green Book heartbeat timer (2026-07-13, fixed 2026-07-14). Runs
+  ops/heartbeat.sh every 5 min; self-gates to market hours, alerts only when the
+  stack is down. Needs an explicit PATH (the script uses python3/curl/osascript).
+
+  Install / reload (in YOUR terminal):
+    chmod +x ops/heartbeat.sh
+    cp ops/com.greenbook.heartbeat.plist ~/Library/LaunchAgents/
+    launchctl unload ~/Library/LaunchAgents/com.greenbook.heartbeat.plist 2>/dev/null
+    launchctl load   ~/Library/LaunchAgents/com.greenbook.heartbeat.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.greenbook.heartbeat</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/path/to/green-book/ops/heartbeat.sh</string>
+  </array>
+
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/greenbook-heartbeat.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/greenbook-heartbeat.log</string>
+</dict>
+</plist>

@@ -1,0 +1,11 @@
+{
+  "_comment": "Brokers shown on the landing page. Only Samco is implemented in this build.",
+  "updated": "2026-07-03",
+  "brokers": [
+    {
+      "name": "Samco Trade API",
+      "price": "Supported",
+      "promoted": true
+    }
+  ]
+}

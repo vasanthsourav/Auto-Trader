@@ -1,0 +1,51 @@
+{
+  "name": "trade-terminal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode dev",
+    "dev:beta": "vite --mode selfhost",
+    "dev:prod": "vite --mode selfhost",
+    "build": "tsc -b && vite build --mode selfhost",
+    "build:dev": "tsc -b && vite build --mode dev",
+    "build:beta": "tsc -b && vite build --mode selfhost",
+    "build:prod": "tsc -b && vite build --mode selfhost",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "build:selfhost": "tsc -b && vite build --mode selfhost"
+  },
+  "dependencies": {
+    "@apollo/client": "^4.1.7",
+    "crypto-js": "^4.2.0",
+    "graphql": "^16.13.2",
+    "graphql-ws": "^6.0.8",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.14.1",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "rxjs": "^7.8.2",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.59.1",
+    "@types/crypto-js": "^4.2.2",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "js-yaml": "^4.1.1",
+    "playwright": "^1.59.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.58.2",
+    "vite": "^8.0.9"
+  }
+}

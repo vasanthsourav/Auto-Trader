@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Keep the Mac awake during market hours (2026-07-14). Fires on weekdays and
+  runs caffeinate, preventing idle sleep so the backend + exit monitor keep
+  managing live positions. NOTE: this only helps while the LID IS OPEN —
+  closing the lid sleeps the Mac regardless (unless clamshell mode with
+  external display + power). The real fix is an always-on host.
+
+  WINDOW WIDENED 2026-09-29 — it used to end exactly at the MCX close.
+
+  The old setting was 09:00 + 52200s, which expires at 23:30:00. The MCX
+  square-off runs at 23:20 and the exchange closes at 23:30, so the machine
+  became free to sleep in the same minute the session ended — with NO margin for
+  a square-off that is slow, retries, or is itself waiting on a broker call.
+  A close that misses that window does not fail loudly: the position is
+  discovered next morning and flushed as STALE_SQUAREOFF, which reads as a
+  strategy loss rather than an infrastructure one (−₹385k over 14 days, once).
+
+  It also started at 09:00 while pmset wakes the machine at 08:55 (see
+  WAKE-GUARD.md), leaving a 5-minute hole across the equity pre-open.
+
+  Now 08:55 + 55800s (15h30m) → 00:25 next day. Starts with the wake, and holds
+  for 65 minutes past the square-off.
+
+  Install (your terminal):
+    cp ops/com.greenbook.caffeinate.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.greenbook.caffeinate.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.greenbook.caffeinate</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-dimsu</string>
+    <string>-t</string>
+    <string>55800</string>
+  </array>
+  <!-- 55800s = 15h30m: 08:55 → 00:25, covering NFO (15:30), the MCX close
+       (23:30) and the 23:20 square-off's retries. -->
+
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>55</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>55</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>55</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>55</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>55</integer></dict>
+  </array>
+  <key>StandardErrorPath</key>
+  <string>/tmp/greenbook-caffeinate.log</string>
+</dict>
+</plist>

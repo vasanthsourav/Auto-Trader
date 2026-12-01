@@ -1,0 +1,51 @@
+# Green Book — self-hosted. First run: ./setup.sh   then: docker compose up -d --build
+# Open http://localhost:8080 . Everything binds to 127.0.0.1 only.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: india_trade_brain
+      MYSQL_USER: greenbook
+      MYSQL_PASSWORD: ${DB_PASSWORD:?run ./setup.sh first}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run ./setup.sh first}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./paper-trade-backend/paper-trade-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_PROFILE: selfhost
+      DB_HOST: mysql
+      DB_USER: greenbook
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      DB_ENCRYPTION_KEY: ${DB_ENCRYPTION_KEY}
+      GB_SETTINGS_FILE: /settings/settings.env
+    volumes:
+      - ./settings.env:/settings/settings.env
+      - app-data:/data
+    ports:
+      - "127.0.0.1:8032:3032"
+
+  frontend:
+    build: ./trade-terminal
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  db-data:
+  app-data:
